@@ -483,88 +483,147 @@
     <!-- SKILTIS 2: GREITASIS KORPUSO KALKULIATORIUS               -->
     <!-- ========================================================= -->
     <section id="tab-kalkuliatorius" class="tab-section hidden">
-      <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/70">
-          <h1 class="text-xl font-bold text-slate-900">Greitasis korpuso kalkuliatorius</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Įveskite išorinius spintelės ar spintos matmenis (mm) – automatiškai apskaičiuosime plokščių plotą, briauną ir lankstus.</p>
+      <div class="max-w-6xl mx-auto">
+        <!-- Antraštė -->
+        <div class="mb-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Korpuso kalkuliatorius</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">Modulio medžiagos</h1>
         </div>
 
-        <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          <!-- Įvesties laukai -->
-          <div class="md:col-span-7 space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Baldo / modulio pavadinimas</label>
-              <input type="text" id="calc-name" value="Spinta / Korpusas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-blue-500" />
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Kairė kortelė: Modulio duomenys ir medžiagos iš kainyno -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+            <!-- Modulio duomenys -->
+            <div class="space-y-4">
+              <h2 class="text-base font-bold text-slate-900">Modulio duomenys</h2>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Modulio pavadinimas</label>
+                <input type="text" id="calc-name" value="Apatinė spintelė 600" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 text-sm font-medium text-slate-900 outline-none transition" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Plotis, mm</label>
+                  <input type="number" id="calc-w" value="600" min="100" max="4000" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Aukštis, mm</label>
+                  <input type="number" id="calc-h" value="720" min="100" max="3500" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Gylis, mm</label>
+                  <input type="number" id="calc-d" value="560" min="100" max="1500" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Plokštės storis, mm</label>
+                  <input type="number" id="calc-t" value="18" min="10" max="40" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Lentynų sk.</label>
+                  <input type="number" id="calc-shelves" value="1" min="0" max="20" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Durelių sk.</label>
+                  <input type="number" id="calc-doors" value="2" min="0" max="6" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-sm font-semibold text-slate-900 outline-none transition" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-5 pt-1">
+                <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer select-none">
+                  <input type="checkbox" id="calc-inc-facades" checked onchange="calculateCabinet()" class="w-4 h-4 rounded border-slate-300 accent-blue-600 cursor-pointer" />
+                  <span>Fasadai</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer select-none">
+                  <input type="checkbox" id="calc-inc-hdf" checked onchange="calculateCabinet()" class="w-4 h-4 rounded border-slate-300 accent-blue-600 cursor-pointer" />
+                  <span>Galinė HDF sienelė</span>
+                </label>
+              </div>
             </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Plotis (mm)</label>
-                <input type="number" id="calc-w" value="800" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+
+            <!-- Medžiagos iš kainyno -->
+            <div class="pt-5 border-t border-slate-100 space-y-4">
+              <h2 class="text-base font-bold text-slate-900">Medžiagos iš kainyno</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Korpuso plokštė</label>
+                  <select id="calc-mat-corpus" onchange="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-medium text-slate-900 outline-none transition"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Fasadų medžiaga</label>
+                  <select id="calc-mat-facade" onchange="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-medium text-slate-900 outline-none transition"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Galinė sienelė</label>
+                  <select id="calc-mat-hdf" onchange="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-medium text-slate-900 outline-none transition"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1.5">Briauna</label>
+                  <select id="calc-mat-edge" onchange="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-medium text-slate-900 outline-none transition"></select>
+                </div>
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Aukštis (mm)</label>
-                <input type="number" id="calc-h" value="2200" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Lankstai</label>
+                <select id="calc-mat-hinge" onchange="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-medium text-slate-900 outline-none transition"></select>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Gylis (mm)</label>
-                <input type="number" id="calc-d" value="600" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Plokštės storis</label>
-                <input type="number" id="calc-t" value="18" min="10" max="40" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Lentynų sk.</label>
-                <input type="number" id="calc-shelves" value="4" min="0" max="20" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Durelių sk.</label>
-                <input type="number" id="calc-doors" value="2" min="0" max="6" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-4 pt-1">
-              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input type="checkbox" id="calc-inc-facades" checked onchange="calculateCabinet()" class="w-4 h-4 rounded text-blue-600" />
-                <span>Skaičiuoti fasadus (dureles)</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input type="checkbox" id="calc-inc-hdf" checked onchange="calculateCabinet()" class="w-4 h-4 rounded text-blue-600" />
-                <span>Skaičiuoti galinę HDF sienelę</span>
-              </label>
             </div>
           </div>
 
-          <!-- Rezultatai -->
-          <div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
-            <div class="space-y-3 text-sm">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Preliminarus poreikis</div>
-              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
-                <span class="text-slate-600">Korpuso LMDP (be atsargos)</span>
-                <span id="res-lmdp" class="font-bold text-slate-900">0,00 m²</span>
+          <!-- Dešinė kortelė: Dinaminis SVG brėžinys, rezultatų kortelės ir savikaina -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <!-- Dinaminis 2D SVG korpuso brėžinys -->
+              <div class="md:col-span-6 flex items-center justify-center bg-slate-50/70 rounded-2xl border border-slate-100 p-4 min-h-[270px]">
+                <svg id="cabinet-svg" viewBox="0 0 260 250" class="w-full max-w-[260px] h-auto select-none" aria-label="Korpuso brėžinys"></svg>
               </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
-                <span class="text-slate-600">Fasadai (durelių plotas)</span>
-                <span id="res-facades" class="font-bold text-slate-900">0,00 m²</span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
-                <span class="text-slate-600">Galinė HDF sienelė</span>
-                <span id="res-hdf" class="font-bold text-slate-900">0,00 m²</span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
-                <span class="text-slate-600">Briaunos metražas</span>
-                <span id="res-edge" class="font-bold text-slate-900">0,0 m</span>
-              </div>
-              <div class="flex justify-between py-1.5">
-                <span class="text-slate-600">Rekomenduojami lankstai</span>
-                <span id="res-hinges" class="font-bold text-blue-700">0 vnt.</span>
+
+              <!-- 5 rezultatų kortelės -->
+              <div class="md:col-span-6 grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white">
+                  <div class="text-xs font-medium text-slate-500">LMDP korpusas</div>
+                  <div id="res-lmdp" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">1,74 m²</div>
+                </div>
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white">
+                  <div class="text-xs font-medium text-slate-500">Fasadai</div>
+                  <div id="res-facades" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0,43 m²</div>
+                </div>
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white">
+                  <div class="text-xs font-medium text-slate-500">Galinė HDF</div>
+                  <div id="res-hdf" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0,43 m²</div>
+                </div>
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white">
+                  <div class="text-xs font-medium text-slate-500">Briauna</div>
+                  <div id="res-edge" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">7,21 m</div>
+                  <div id="res-edge-sub" class="text-[11px] text-slate-500 mt-0.5 leading-tight">korpusas + fasadai</div>
+                </div>
+                <div class="col-span-2 p-3.5 rounded-2xl border border-slate-200 bg-white">
+                  <div class="text-xs font-medium text-slate-500">Lankstai</div>
+                  <div id="res-hinges" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">4 vnt.</div>
+                  <div id="res-hinges-sub" class="text-[11px] text-slate-500 mt-0.5">po 2 vnt. durelėms</div>
+                </div>
               </div>
             </div>
 
-            <button onclick="transferCabinetToEstimate()" class="mt-5 w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-              + Pridėti apskaičiuotas medžiagas į sąmatą
-            </button>
+            <!-- Informacinė eilutė -->
+            <p id="calc-info-note" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              Preliminarūs kiekiai be atraižų — sąmatoje plokštėms automatiškai pritaikomas 15 % atraižų koeficientas. Lentynos skaičiuojamos 20 mm seklesnės už korpusą.
+            </p>
+
+            <!-- Apatinė juosta: preliminari savikaina ir mygtukas -->
+            <div class="pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Preliminari medžiagų savikaina</div>
+                <div id="res-prelim-cost" class="text-2xl font-extrabold text-slate-900 mt-0.5">0,00 €</div>
+              </div>
+              <button onclick="transferCabinetToEstimate()" class="py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                + Pridėti apskaičiuotas medžiagas į sąmatą
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1558,7 +1617,10 @@
         renderServiceTemplatesTable();
       }
       if (tabName === 'projektai') renderProjectsGrid();
-      if (tabName === 'kalkuliatorius') calculateCabinet();
+      if (tabName === 'kalkuliatorius') {
+        populateCabinetMaterialDropdowns();
+        calculateCabinet();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2367,13 +2429,154 @@
     // =========================================================================
     // 9. GREITASIS KORPUSO KALKULIATORIUS
     // =========================================================================
-    let lastCabinetCalc = { lmdp: 0, facades: 0, hdf: 0, edge: 0, hinges: 0 };
+    let lastCabinetCalc = { lmdp: 0, facades: 0, hdf: 0, edge: 0, hinges: 0, hingesPerDoor: 2 };
+
+    function getUnitPricePerM2(item) {
+      if (!item) return 0;
+      const p = parseFloat(item.price) || 0;
+      if (item.unit === 'lapas') return round2(p / 5.8);
+      return p;
+    }
+
+    function populateCabinetMaterialDropdowns() {
+      const boards = catalog.filter(c => c.category === 'board' && c.unit !== 'm');
+      const edges = catalog.filter(c => (c.category === 'board' && c.unit === 'm') || (c.name || '').toLowerCase().includes('briaun'));
+      const hinges = catalog.filter(c => c.category === 'hinge');
+
+      const fillSelect = (elId, items, defaultMatcher, showPricePerUnit = false) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const prevVal = el.value;
+        if (!items.length) {
+          el.innerHTML = `<option value="">— Kainyne nerasta —</option>`;
+          return;
+        }
+        el.innerHTML = items.map(item => {
+          const priceTxt = showPricePerUnit
+            ? ` · ${fmtEur(item.price)}/${item.unit || 'vnt.'}`
+            : ` (${fmtEur(item.price)}/${item.unit || 'm²'})`;
+          return `<option value="${escHtml(item.id)}">${escHtml(item.name)}${priceTxt}</option>`;
+        }).join('');
+
+        if (prevVal && items.some(i => i.id === prevVal)) {
+          el.value = prevVal;
+        } else {
+          const matched = items.find(defaultMatcher) || items[0];
+          if (matched) el.value = matched.id;
+        }
+      };
+
+      fillSelect('calc-mat-corpus', boards, i => /lmdp/i.test(i.name));
+      fillSelect('calc-mat-facade', boards, i => /mdf/i.test(i.name) || /lmdp/i.test(i.name));
+      fillSelect('calc-mat-hdf', boards, i => /hdf/i.test(i.name));
+      fillSelect('calc-mat-edge', edges.length ? edges : boards, i => /abs|briaun/i.test(i.name));
+      fillSelect('calc-mat-hinge', hinges, i => /blum/i.test(i.name), true);
+    }
+
+    function renderCabinetSVG(wMm, hMm, tMm, shelves, doors, incFacades) {
+      const svg = document.getElementById('cabinet-svg');
+      if (!svg) return;
+
+      const safeW = Math.max(100, wMm);
+      const safeH = Math.max(100, hMm);
+
+      // Proporcingas tilpimas į 260×250 SVG langą (paliekant vietos matmenims dešinėje ir apačioje)
+      const maxDrawW = 165;
+      const maxDrawH = 185;
+      const scale = Math.min(maxDrawW / safeW, maxDrawH / safeH);
+      const drawW = Math.max(46, Math.round(safeW * scale));
+      const drawH = Math.max(46, Math.round(safeH * scale));
+      const x = Math.round((200 - drawW) / 2) + 8;
+      const y = Math.round((215 - drawH) / 2) + 6;
+      const thick = Math.max(3, Math.min(8, Math.round(tMm * scale)));
+
+      const innerX = x + thick;
+      const innerY = y + thick;
+      const innerW = Math.max(10, drawW - thick * 2);
+      const innerH = Math.max(10, drawH - thick * 2);
+
+      // Lentynos (tolygiai išdėstytos viduje)
+      let shelvesSvg = '';
+      if (shelves > 0) {
+        for (let i = 1; i <= shelves; i++) {
+          const sy = innerY + (innerH * i) / (shelves + 1) - thick / 2;
+          shelvesSvg += `<rect x="${innerX}" y="${sy.toFixed(1)}" width="${innerW}" height="${thick}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />`;
+        }
+      }
+
+      // Fasadai (mėlynas punktyras + durelių tarpas + lankstų taškai)
+      let facadesSvg = '';
+      if (incFacades && doors > 0) {
+        const pad = 2;
+        const fx = x + pad;
+        const fy = y + pad;
+        const fw = drawW - pad * 2;
+        const fh = drawH - pad * 2;
+
+        // Išorinis fasadų kontūras
+        facadesSvg += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="4 3" />`;
+
+        // Durelių skiriamosios linijos
+        const doorW = fw / doors;
+        for (let d = 1; d < doors; d++) {
+          const dx = fx + doorW * d;
+          facadesSvg += `<line x1="${(dx - 1.5).toFixed(1)}" y1="${fy}" x2="${(dx - 1.5).toFixed(1)}" y2="${fy + fh}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" />`;
+          facadesSvg += `<line x1="${(dx + 1.5).toFixed(1)}" y1="${fy}" x2="${(dx + 1.5).toFixed(1)}" y2="${fy + fh}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" />`;
+        }
+
+        // Lankstų taškai
+        const hPerDoor = lastCabinetCalc.hingesPerDoor || 2;
+        const drawHingeDotsAtX = (cx) => {
+          const marginY = Math.min(18, fh * 0.14);
+          for (let k = 0; k < hPerDoor; k++) {
+            const cy = hPerDoor === 1
+              ? fy + fh / 2
+              : fy + marginY + ((fh - marginY * 2) * k) / (hPerDoor - 1);
+            facadesSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6" fill="#2563eb" />`;
+          }
+        };
+
+        if (doors === 1) {
+          drawHingeDotsAtX(fx + 5);
+        } else {
+          // Kraštinės durelės turi lankstus išorėje, vidurinės – kairėje savo pusėje
+          for (let d = 0; d < doors; d++) {
+            const isRightmost = d === doors - 1;
+            const hx = isRightmost ? (fx + fw - 5) : (fx + doorW * d + 5);
+            drawHingeDotsAtX(hx);
+          }
+        }
+      }
+
+      svg.innerHTML = `
+        <!-- Korpuso fonas (vidus) -->
+        <rect x="${x}" y="${y}" width="${drawW}" height="${drawH}" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <!-- Šonai, viršus, apačia (plokštės storis) -->
+        <rect x="${x}" y="${y}" width="${thick}" height="${drawH}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
+        <rect x="${x + drawW - thick}" y="${y}" width="${thick}" height="${drawH}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
+        <rect x="${innerX}" y="${y}" width="${innerW}" height="${thick}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
+        <rect x="${innerX}" y="${y + drawH - thick}" width="${innerW}" height="${thick}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
+        <!-- Lentynos -->
+        ${shelvesSvg}
+        <!-- Fasadai ir lankstai -->
+        ${facadesSvg}
+        <!-- Išorinis kontūras -->
+        <rect x="${x}" y="${y}" width="${drawW}" height="${drawH}" fill="none" stroke="#1e293b" stroke-width="1.3" />
+        <!-- Matmenys -->
+        <text x="${x + drawW / 2}" y="${y + drawH + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${Math.round(safeW)} mm</text>
+        <text x="${x + drawW + 10}" y="${y + drawH / 2 + 4}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${Math.round(safeH)} mm</text>
+      `;
+    }
 
     function calculateCabinet() {
-      const w = (parseFloat(document.getElementById('calc-w').value) || 0) / 1000;
-      const h = (parseFloat(document.getElementById('calc-h').value) || 0) / 1000;
-      const d = (parseFloat(document.getElementById('calc-d').value) || 0) / 1000;
-      const t = (parseFloat(document.getElementById('calc-t').value) || 18) / 1000;
+      const wMm = parseFloat(document.getElementById('calc-w').value) || 0;
+      const hMm = parseFloat(document.getElementById('calc-h').value) || 0;
+      const dMm = parseFloat(document.getElementById('calc-d').value) || 0;
+      const tMm = parseFloat(document.getElementById('calc-t').value) || 18;
+      const w = wMm / 1000;
+      const h = hMm / 1000;
+      const d = dMm / 1000;
+      const t = tMm / 1000;
       const shelves = parseInt(document.getElementById('calc-shelves').value) || 0;
       const doors = parseInt(document.getElementById('calc-doors').value) || 0;
       const incFacades = document.getElementById('calc-inc-facades').checked;
@@ -2400,13 +2603,46 @@
       else if (h > 2.1) hingesPerDoor = 5;
       const hinges = (incFacades && doors > 0) ? doors * hingesPerDoor : 0;
 
-      lastCabinetCalc = { lmdp, facades, hdf, edge, hinges };
+      lastCabinetCalc = { lmdp, facades, hdf, edge, hinges, hingesPerDoor };
 
       document.getElementById('res-lmdp').textContent = fmtNum(lmdp, 2) + ' m²';
       document.getElementById('res-facades').textContent = fmtNum(facades, 2) + ' m²';
       document.getElementById('res-hdf').textContent = fmtNum(hdf, 2) + ' m²';
-      document.getElementById('res-edge').textContent = fmtNum(edge, 1) + ' m';
+      document.getElementById('res-edge').textContent = fmtNum(edge, 2) + ' m';
+      const edgeSub = document.getElementById('res-edge-sub');
+      if (edgeSub) edgeSub.textContent = (incFacades && doors > 0) ? 'korpusas + fasadai' : 'tik korpusas';
+
       document.getElementById('res-hinges').textContent = hinges + ' vnt.';
+      const hingesSub = document.getElementById('res-hinges-sub');
+      if (hingesSub) hingesSub.textContent = hinges > 0 ? `po ${hingesPerDoor} vnt. durelėms` : 'be durelių';
+
+      // Informacinė pastaba su aktyvaus projekto atraižų %
+      const wastePct = parseFloat(project?.boardWastePercent) || 0;
+      const infoNote = document.getElementById('calc-info-note');
+      if (infoNote) {
+        infoNote.textContent = `Preliminarūs kiekiai be atraižų — sąmatoje plokštėms automatiškai pritaikomas ${wastePct} % atraižų koeficientas. Lentynos skaičiuojamos 20 mm seklesnės už korpusą.`;
+      }
+
+      // Preliminari medžiagų savikaina pagal pasirinktas prekes iš kainyno
+      const corpusItem = catalog.find(c => c.id === document.getElementById('calc-mat-corpus')?.value);
+      const facadeItem = catalog.find(c => c.id === document.getElementById('calc-mat-facade')?.value);
+      const hdfItem = catalog.find(c => c.id === document.getElementById('calc-mat-hdf')?.value);
+      const edgeItem = catalog.find(c => c.id === document.getElementById('calc-mat-edge')?.value);
+      const hingeItem = catalog.find(c => c.id === document.getElementById('calc-mat-hinge')?.value);
+
+      const wasteMult = 1 + (wastePct / 100);
+      const prelimCost = round2(
+        round2(lmdp * wasteMult * getUnitPricePerM2(corpusItem)) +
+        round2(facades * wasteMult * getUnitPricePerM2(facadeItem)) +
+        round2(hdf * wasteMult * getUnitPricePerM2(hdfItem)) +
+        round2(edge * (parseFloat(edgeItem?.price) || 0)) +
+        round2(hinges * (parseFloat(hingeItem?.price) || 0))
+      );
+
+      const costEl = document.getElementById('res-prelim-cost');
+      if (costEl) costEl.textContent = fmtEur(prelimCost);
+
+      renderCabinetSVG(wMm, hMm, tMm, shelves, doors, incFacades);
     }
 
     function transferCabinetToEstimate() {
@@ -2414,20 +2650,59 @@
       const name = document.getElementById('calc-name').value.trim() || 'Korpusas';
       const { lmdp, facades, hdf, edge, hinges } = lastCabinetCalc;
 
+      const corpusItem = catalog.find(c => c.id === document.getElementById('calc-mat-corpus')?.value);
+      const facadeItem = catalog.find(c => c.id === document.getElementById('calc-mat-facade')?.value);
+      const hdfItem = catalog.find(c => c.id === document.getElementById('calc-mat-hdf')?.value);
+      const edgeItem = catalog.find(c => c.id === document.getElementById('calc-mat-edge')?.value);
+      const hingeItem = catalog.find(c => c.id === document.getElementById('calc-mat-hinge')?.value);
+
       if (lmdp > 0) {
-        project.boards.push({ id: 'b_' + Date.now() + '_1', name: `${name} — LMDP korpusas`, unitType: 'm2', qty: lmdp, sheetArea: 5.8, pricePerUnit: 16.50 });
+        project.boards.push({
+          id: 'b_' + Date.now() + '_1',
+          name: `${name} — ${corpusItem ? corpusItem.name : 'LMDP korpusas'}`,
+          unitType: 'm2',
+          qty: lmdp,
+          sheetArea: 5.8,
+          pricePerUnit: corpusItem ? getUnitPricePerM2(corpusItem) : 16.50
+        });
       }
       if (facades > 0) {
-        project.boards.push({ id: 'b_' + Date.now() + '_2', name: `${name} — Fasadai`, unitType: 'm2', qty: facades, sheetArea: 5.8, pricePerUnit: 16.50 });
+        project.boards.push({
+          id: 'b_' + Date.now() + '_2',
+          name: `${name} — ${facadeItem ? facadeItem.name : 'Fasadai'}`,
+          unitType: 'm2',
+          qty: facades,
+          sheetArea: 5.8,
+          pricePerUnit: facadeItem ? getUnitPricePerM2(facadeItem) : 16.50
+        });
       }
       if (hdf > 0) {
-        project.boards.push({ id: 'b_' + Date.now() + '_3', name: `${name} — HDF galinė sienelė`, unitType: 'm2', qty: hdf, sheetArea: 5.8, pricePerUnit: 5.50 });
+        project.boards.push({
+          id: 'b_' + Date.now() + '_3',
+          name: `${name} — ${hdfItem ? hdfItem.name : 'HDF galinė sienelė'}`,
+          unitType: 'm2',
+          qty: hdf,
+          sheetArea: 5.8,
+          pricePerUnit: hdfItem ? getUnitPricePerM2(hdfItem) : 5.50
+        });
       }
       if (edge > 0) {
-        project.services.push({ id: 's_' + Date.now() + '_4', name: `${name} — Briaunavimas`, unit: 'm', qty: edge, price: 2.00 });
+        project.boards.push({
+          id: 'b_' + Date.now() + '_4',
+          name: `${name} — ${edgeItem ? edgeItem.name : 'ABS briauna'}`,
+          unitType: 'm',
+          qty: edge,
+          sheetArea: 5.8,
+          pricePerUnit: edgeItem ? (parseFloat(edgeItem.price) || 0) : 0.90
+        });
       }
       if (hinges > 0) {
-        project.hardware.push({ id: 'h_' + Date.now() + '_5', name: `${name} — Lankstai su pritraukimu`, qty: hinges, price: 5.85 });
+        project.hardware.push({
+          id: 'h_' + Date.now() + '_5',
+          name: `${name} — ${hingeItem ? hingeItem.name : 'Lankstai su pritraukimu'}`,
+          qty: hinges,
+          price: hingeItem ? (parseFloat(hingeItem.price) || 0) : 5.85
+        });
       }
 
       persistCurrent();
@@ -3430,6 +3705,7 @@
       loadState();
       hasUnsavedBackup = false;
       populateCategoryAndSupplierDropdowns();
+      populateCabinetMaterialDropdowns();
       populateProjectInputs();
       setEstimateView('man');
       switchTab('samata');

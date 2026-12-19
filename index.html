@@ -771,9 +771,9 @@
 
   <!-- ==================== MODALAS: NAUJA KAINYNO PREKĖ ==================== -->
   <div id="new-catalog-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[92vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-lg">Pridėti prekę į kainyną</h3>
+        <h3 id="new-cat-modal-title" class="font-bold text-slate-900 text-lg">Pridėti prekę į kainyną</h3>
         <button onclick="closeNewCatalogModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
@@ -781,31 +781,32 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Pavadinimas</label>
           <input type="text" id="new-cat-name" placeholder="pvz., Blum CLIP top lankstas arba Pjovimas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Prekės nuoroda (URL) <span class="font-normal text-slate-400">(nebūtina)</span></label>
+          <input type="url" id="new-cat-url" placeholder="https://www.ulmas.lt/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kategorija</label>
-            <select id="new-cat-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
-              <option value="board">Plokštės ir stalviršiai</option>
-              <option value="service">Apdirbimo paslaugos</option>
-              <option value="hinge">Lankstai</option>
-              <option value="drawer">Stalčių sistemos</option>
-              <option value="lift">Pakėlimo mechanizmai</option>
-              <option value="accessory">Kiti priedai</option>
-            </select>
+            <div class="flex gap-1.5">
+              <select id="new-cat-category" onchange="handleNewCatSelectChange('category', this.value)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500"></select>
+              <button type="button" onclick="toggleInlineAdd('category')" title="Pridėti naują kategoriją" class="px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold transition shrink-0">+</button>
+            </div>
+            <div id="inline-add-category" class="hidden mt-2 flex gap-1.5">
+              <input type="text" id="new-custom-category-input" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmInlineAdd('category');}" placeholder="Nauja kategorija..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-blue-300 text-xs outline-none focus:border-blue-500 bg-blue-50/40" />
+              <button type="button" onclick="confirmInlineAdd('category')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">Pridėti</button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tiekėjas</label>
-            <select id="new-cat-supplier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
-              <option value="UAB Eugenitas">UAB Eugenitas</option>
-              <option value="Ulmas">Ulmas</option>
-              <option value="Brasa">Brasa</option>
-              <option value="Blulita">Blulita</option>
-              <option value="Furnitanas">Furnitanas</option>
-              <option value="Jurga">Jurga</option>
-              <option value="Darval">Darval</option>
-              <option value="Trukmė">Trukmė</option>
-              <option value="Kita">Kita</option>
-            </select>
+            <div class="flex gap-1.5">
+              <select id="new-cat-supplier" onchange="handleNewCatSelectChange('supplier', this.value)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500"></select>
+              <button type="button" onclick="toggleInlineAdd('supplier')" title="Pridėti naują tiekėją" class="px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold transition shrink-0">+</button>
+            </div>
+            <div id="inline-add-supplier" class="hidden mt-2 flex gap-1.5">
+              <input type="text" id="new-custom-supplier-input" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmInlineAdd('supplier');}" placeholder="Naujas tiekėjas..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-blue-300 text-xs outline-none focus:border-blue-500 bg-blue-50/40" />
+              <button type="button" onclick="confirmInlineAdd('supplier')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">Pridėti</button>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -820,7 +821,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeNewCatalogModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Atšaukti</button>
-          <button onclick="saveNewCatalogItem()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">Išsaugoti į kainyną</button>
+          <button onclick="saveNewCatalogItem()" id="btn-save-catalog-item" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">Išsaugoti į kainyną</button>
         </div>
       </div>
     </div>
@@ -905,7 +906,8 @@
       CATALOG: 'baldu_samata_pro_catalog_v2',
       PROJECTS: 'baldu_samata_pro_projects_v4',
       CURRENT: 'baldu_samata_pro_current_v4',
-      LAST_BACKUP: 'baldu_samata_pro_last_backup_v2'
+      LAST_BACKUP: 'baldu_samata_pro_last_backup_v2',
+      CUSTOM_META: 'baldu_samata_pro_meta_v1'
     };
 
     // Seni projektų raktai, kuriuos automatiškai išvalome, palikdami visą kainyną ir apdirbimo paslaugas
@@ -916,6 +918,27 @@
       'baldu_samata_pro_current_v2',
       'baldu_samata_pro_projects_v1',
       'baldu_samata_pro_current_v1'
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'board', label: 'Plokštės ir stalviršiai' },
+      { id: 'service', label: 'Apdirbimo paslaugos' },
+      { id: 'hinge', label: 'Lankstai' },
+      { id: 'drawer', label: 'Stalčių sistemos' },
+      { id: 'lift', label: 'Pakėlimo mechanizmai' },
+      { id: 'accessory', label: 'Kiti priedai' }
+    ];
+
+    const DEFAULT_SUPPLIERS = [
+      'UAB Eugenitas',
+      'Ulmas',
+      'Brasa',
+      'Blulita',
+      'Furnitanas',
+      'Jurga',
+      'Darval',
+      'Trukmė',
+      'Kita'
     ];
 
     const CATEGORY_LABELS = {
@@ -1036,6 +1059,9 @@
     let catalog = [];
     let projects = [];
     let project = null;
+    let customCategories = []; // [{ id, label }]
+    let customSuppliers = [];  // ['Tiekėjas', ...]
+    let editingCatalogItemId = null;
     let currentTab = 'samata';
     let currentEstimateView = 'man'; // 'man' | 'klientui'
     let currentCatalogSubtab = 'materials'; // 'materials' | 'services'
@@ -1229,6 +1255,18 @@
           });
 
           lastBackupAt = localStorage.getItem(STORAGE_KEYS.LAST_BACKUP) || null;
+          const savedMeta = localStorage.getItem(STORAGE_KEYS.CUSTOM_META);
+          if (savedMeta) {
+            try {
+              const parsedMeta = JSON.parse(savedMeta);
+              customCategories = Array.isArray(parsedMeta.categories) ? parsedMeta.categories : [];
+              customSuppliers = Array.isArray(parsedMeta.suppliers) ? parsedMeta.suppliers : [];
+            } catch (e) {
+              customCategories = [];
+              customSuppliers = [];
+            }
+          }
+
           const savedCatalog = localStorage.getItem(STORAGE_KEYS.CATALOG);
           catalog = savedCatalog ? JSON.parse(savedCatalog) : [...DEFAULT_CATALOG];
 
@@ -1303,6 +1341,27 @@
         return true;
       } catch (e) {
         console.error('Nepavyko išsaugoti kainyno:', e);
+        storageAvailable = false;
+        updateStorageStatusUI(false);
+        return false;
+      }
+    }
+
+    function persistCustomMeta() {
+      hasUnsavedBackup = true;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+        return false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_META, JSON.stringify({
+          categories: customCategories,
+          suppliers: customSuppliers
+        }));
+        updateStorageStatusUI(true);
+        return true;
+      } catch (e) {
+        console.error('Nepavyko išsaugoti kategorijų/tiekėjų:', e);
         storageAvailable = false;
         updateStorageStatusUI(false);
         return false;
@@ -2381,6 +2440,176 @@
     // =========================================================================
     // 10. MANO KAINYNAS (MEDŽIAGOS + APDIRBIMO PASLAUGŲ RUOŠINIAI)
     // =========================================================================
+    function getAllCategories() {
+      const map = new Map();
+      DEFAULT_CATEGORIES.forEach(c => map.set(c.id, c.label));
+      customCategories.forEach(c => {
+        if (c && c.id && c.label && !map.has(c.id)) map.set(c.id, c.label);
+      });
+      catalog.forEach(item => {
+        if (item.category && !map.has(item.category)) {
+          map.set(item.category, item.category);
+        }
+      });
+      return Array.from(map.entries()).map(([id, label]) => ({ id, label }));
+    }
+
+    function getCategoryLabel(catId) {
+      if (!catId) return 'Kita';
+      if (CATEGORY_LABELS[catId]) return CATEGORY_LABELS[catId];
+      const found = customCategories.find(c => c.id === catId);
+      return found ? found.label : catId;
+    }
+
+    function getAllSuppliers() {
+      const set = new Set(DEFAULT_SUPPLIERS);
+      customSuppliers.forEach(s => { if (s && s.trim()) set.add(s.trim()); });
+      catalog.forEach(item => { if (item.supplier && item.supplier.trim()) set.add(item.supplier.trim()); });
+      return Array.from(set);
+    }
+
+    function normalizeUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^javascript:/i.test(val) || /^data:/i.test(val)) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      return 'https://' + val;
+    }
+
+    function renderUrlBadge(url, stopProp = false) {
+      const safe = normalizeUrl(url);
+      if (!safe) return '';
+      const clickAttr = stopProp ? ' onclick="event.stopPropagation()"' : '';
+      return `
+        <a href="${escHtml(safe)}" target="_blank" rel="noopener noreferrer"${clickAttr} title="${escHtml(safe)}" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Prekės nuoroda</span>
+        </a>
+      `;
+    }
+
+    function populateCategoryAndSupplierDropdowns() {
+      const categories = getAllCategories();
+      const suppliers = getAllSuppliers();
+
+      // 1. Filtras: kategorijos (be 'service', nes paslaugos turi atskirą sub-skiltį)
+      const catFilterEl = document.getElementById('cat-filter-category');
+      if (catFilterEl) {
+        const prev = catFilterEl.value || 'all';
+        catFilterEl.innerHTML = `<option value="all">Visos kategorijos</option>` +
+          categories.filter(c => c.id !== 'service').map(c => `<option value="${escHtml(c.id)}">${escHtml(c.label)}</option>`).join('');
+        catFilterEl.value = Array.from(catFilterEl.options).some(o => o.value === prev) ? prev : 'all';
+      }
+
+      // 2. Filtrai: tiekėjai (medžiagų ir apdirbimo paslaugų lentelėse)
+      ['cat-filter-supplier', 'srv-cat-filter-supplier'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const prev = el.value || 'all';
+        el.innerHTML = `<option value="all">Visi tiekėjai</option>` +
+          suppliers.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+        el.value = Array.from(el.options).some(o => o.value === prev) ? prev : 'all';
+      });
+
+      // 3. Modalo pasirinkimas: kategorijos
+      const modalCatEl = document.getElementById('new-cat-category');
+      if (modalCatEl) {
+        const prev = modalCatEl.value || 'board';
+        modalCatEl.innerHTML = categories.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.label)}</option>`).join('') +
+          `<option value="__add_new__">+ Pridėti naują kategoriją...</option>`;
+        if (prev !== '__add_new__' && Array.from(modalCatEl.options).some(o => o.value === prev)) {
+          modalCatEl.value = prev;
+        }
+      }
+
+      // 4. Modalo pasirinkimas: tiekėjai
+      const modalSupEl = document.getElementById('new-cat-supplier');
+      if (modalSupEl) {
+        const prev = modalSupEl.value || 'Ulmas';
+        modalSupEl.innerHTML = suppliers.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('') +
+          `<option value="__add_new__">+ Pridėti naują tiekėją...</option>`;
+        if (prev !== '__add_new__' && Array.from(modalSupEl.options).some(o => o.value === prev)) {
+          modalSupEl.value = prev;
+        }
+      }
+    }
+
+    function handleNewCatSelectChange(type, val) {
+      if (val === '__add_new__') {
+        toggleInlineAdd(type, true);
+      }
+    }
+
+    function toggleInlineAdd(type, forceShow = null) {
+      const box = document.getElementById('inline-add-' + type);
+      const input = document.getElementById('new-custom-' + type + '-input');
+      if (!box || !input) return;
+      const shouldShow = forceShow !== null ? forceShow : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        input.value = '';
+        input.focus();
+      } else {
+        const sel = document.getElementById(type === 'category' ? 'new-cat-category' : 'new-cat-supplier');
+        if (sel && sel.value === '__add_new__') {
+          sel.selectedIndex = 0;
+        }
+      }
+    }
+
+    function registerCustomCategory(rawLabel) {
+      const label = String(rawLabel || '').trim();
+      if (!label) return null;
+      const existing = getAllCategories().find(c => c.label.toLowerCase() === label.toLowerCase());
+      if (existing) return existing.id;
+      const slug = label
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || ('cat_' + Date.now());
+      const id = getAllCategories().some(c => c.id === slug) ? `${slug}_${Date.now().toString(36)}` : slug;
+      customCategories.push({ id, label });
+      persistCustomMeta();
+      populateCategoryAndSupplierDropdowns();
+      return id;
+    }
+
+    function registerCustomSupplier(rawName) {
+      const name = String(rawName || '').trim();
+      if (!name) return null;
+      const existing = getAllSuppliers().find(s => s.toLowerCase() === name.toLowerCase());
+      if (existing) return existing;
+      customSuppliers.push(name);
+      persistCustomMeta();
+      populateCategoryAndSupplierDropdowns();
+      return name;
+    }
+
+    function confirmInlineAdd(type) {
+      const input = document.getElementById('new-custom-' + type + '-input');
+      const raw = input ? input.value.trim() : '';
+      if (!raw) {
+        showToast(type === 'category' ? 'Įveskite naujos kategorijos pavadinimą.' : 'Įveskite naujo tiekėjo pavadinimą.', 'error');
+        return;
+      }
+
+      if (type === 'category') {
+        const newId = registerCustomCategory(raw);
+        if (newId) {
+          document.getElementById('new-cat-category').value = newId;
+          toggleInlineAdd('category', false);
+          showToast(`Kategorija „${raw}“ pridėta!`);
+        }
+      } else {
+        const newSup = registerCustomSupplier(raw);
+        if (newSup) {
+          document.getElementById('new-cat-supplier').value = newSup;
+          toggleInlineAdd('supplier', false);
+          showToast(`Tiekėjas „${newSup}“ pridėtas!`);
+        }
+      }
+    }
+
     function updateServiceTemplatesCount() {
       const count = catalog.filter(c => c.category === 'service').length;
       const badge = document.getElementById('service-templates-count');
@@ -2397,7 +2626,7 @@
         if (item.category === 'service') return false;
         if (catFilter !== 'all' && item.category !== catFilter) return false;
         if (supFilter !== 'all' && item.supplier !== supFilter) return false;
-        if (search && !item.name.toLowerCase().includes(search) && !(item.supplier || '').toLowerCase().includes(search)) return false;
+        if (search && !item.name.toLowerCase().includes(search) && !(item.supplier || '').toLowerCase().includes(search) && !getCategoryLabel(item.category).toLowerCase().includes(search)) return false;
         return true;
       });
 
@@ -2410,8 +2639,11 @@
 
       tbody.innerHTML = items.map(item => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-3 font-medium text-slate-900">${escHtml(item.name)}</td>
-          <td class="py-3 px-3 text-xs text-slate-600">${escHtml(CATEGORY_LABELS[item.category] || item.category)}</td>
+          <td class="py-3 px-3">
+            <div class="font-medium text-slate-900">${escHtml(item.name)}</div>
+            ${renderUrlBadge(item.url)}
+          </td>
+          <td class="py-3 px-3 text-xs text-slate-600">${escHtml(getCategoryLabel(item.category))}</td>
           <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escHtml(item.supplier)}</span></td>
           <td class="py-3 px-3 text-slate-600">${escHtml(item.unit)}</td>
           <td class="py-3 px-3 text-right">
@@ -2419,6 +2651,7 @@
           </td>
           <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
             <button onclick="addCatalogItemToEstimate('${item.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">+ Į sąmatą</button>
+            <button onclick="openEditCatalogItemModal('${item.id}')" title="Redaguoti prekę / nuorodą" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition">✎</button>
             <button onclick="deleteCatalogItem('${item.id}')" title="Ištrinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
           </td>
         </tr>
@@ -2446,7 +2679,10 @@
 
       tbody.innerHTML = items.map(item => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-3 font-medium text-slate-900">${escHtml(item.name)}</td>
+          <td class="py-3 px-3">
+            <div class="font-medium text-slate-900">${escHtml(item.name)}</div>
+            ${renderUrlBadge(item.url)}
+          </td>
           <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escHtml(item.supplier)}</span></td>
           <td class="py-3 px-3 text-slate-600">${escHtml(item.unit)}</td>
           <td class="py-3 px-3 text-right">
@@ -2454,6 +2690,7 @@
           </td>
           <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
             <button onclick="addCatalogItemToEstimate('${item.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">+ Į sąmatą</button>
+            <button onclick="openEditCatalogItemModal('${item.id}')" title="Redaguoti paslaugą / nuorodą" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition">✎</button>
             <button onclick="deleteCatalogItem('${item.id}')" title="Ištrinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
           </td>
         </tr>
@@ -2549,7 +2786,8 @@
         <button onclick="pickCatalogItem('${item.id}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-3">
           <div>
             <div class="font-semibold text-sm text-slate-900">${escHtml(item.name)}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${escHtml(item.supplier)} · ${escHtml(item.unit)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${escHtml(item.supplier)} · ${escHtml(getCategoryLabel(item.category))} · ${escHtml(item.unit)}</div>
+            ${renderUrlBadge(item.url, true)}
           </div>
           <div class="text-sm font-bold text-blue-700 whitespace-nowrap">${fmtEur(item.price)}</div>
         </button>
@@ -2561,9 +2799,16 @@
       closeCatalogModal();
     }
 
-    // --- MODALAS: NAUJA KAINYNO PREKĖ / PASLAUGA ---
+    // --- MODALAS: NAUJA ARBA REDAGUOJAMA KAINYNO PREKĖ / PASLAUGA ---
     function openNewCatalogItemModal(defaultCat = 'board') {
+      editingCatalogItemId = null;
+      populateCategoryAndSupplierDropdowns();
+      toggleInlineAdd('category', false);
+      toggleInlineAdd('supplier', false);
+      document.getElementById('new-cat-modal-title').textContent = defaultCat === 'service' ? 'Pridėti apdirbimo paslaugą' : 'Pridėti prekę į kainyną';
+      document.getElementById('btn-save-catalog-item').textContent = 'Išsaugoti į kainyną';
       document.getElementById('new-cat-name').value = '';
+      document.getElementById('new-cat-url').value = '';
       document.getElementById('new-cat-category').value = defaultCat;
       document.getElementById('new-cat-supplier').value = defaultCat === 'service' ? 'UAB Eugenitas' : 'Ulmas';
       document.getElementById('new-cat-unit').value = defaultCat === 'service' ? 'm' : defaultCat === 'board' ? 'm²' : 'vnt.';
@@ -2572,14 +2817,58 @@
       document.getElementById('new-cat-name').focus();
     }
 
+    function openEditCatalogItemModal(id) {
+      const item = catalog.find(c => c.id === id);
+      if (!item) return;
+      editingCatalogItemId = id;
+      populateCategoryAndSupplierDropdowns();
+      toggleInlineAdd('category', false);
+      toggleInlineAdd('supplier', false);
+      document.getElementById('new-cat-modal-title').textContent = 'Redaguoti kainyno įrašą';
+      document.getElementById('btn-save-catalog-item').textContent = 'Atnaujinti įrašą';
+      document.getElementById('new-cat-name').value = item.name || '';
+      document.getElementById('new-cat-url').value = item.url || '';
+      document.getElementById('new-cat-category').value = item.category || 'board';
+      document.getElementById('new-cat-supplier').value = item.supplier || 'Kita';
+      document.getElementById('new-cat-unit').value = item.unit || 'vnt.';
+      document.getElementById('new-cat-price').value = item.price ?? 0;
+      document.getElementById('new-catalog-modal').classList.remove('hidden');
+      document.getElementById('new-cat-name').focus();
+    }
+
     function closeNewCatalogModal() {
+      editingCatalogItemId = null;
       document.getElementById('new-catalog-modal').classList.add('hidden');
     }
 
     function saveNewCatalogItem() {
       const name = document.getElementById('new-cat-name').value.trim();
-      const category = document.getElementById('new-cat-category').value;
-      const supplier = document.getElementById('new-cat-supplier').value;
+      const rawUrl = document.getElementById('new-cat-url').value.trim();
+      const url = normalizeUrl(rawUrl);
+
+      // Jei vartotojas įvedė naują kategoriją arba tiekėją laukelyje, bet nepaspaudė „Pridėti“ – užregistruojame automatiškai
+      const customCatBox = document.getElementById('inline-add-category');
+      const customCatInput = document.getElementById('new-custom-category-input');
+      let category = document.getElementById('new-cat-category').value;
+      if (customCatBox && !customCatBox.classList.contains('hidden') && customCatInput.value.trim()) {
+        category = registerCustomCategory(customCatInput.value.trim()) || category;
+      }
+      if (!category || category === '__add_new__') {
+        showToast('Pasirinkite arba įveskite kategoriją.', 'error');
+        return;
+      }
+
+      const customSupBox = document.getElementById('inline-add-supplier');
+      const customSupInput = document.getElementById('new-custom-supplier-input');
+      let supplier = document.getElementById('new-cat-supplier').value;
+      if (customSupBox && !customSupBox.classList.contains('hidden') && customSupInput.value.trim()) {
+        supplier = registerCustomSupplier(customSupInput.value.trim()) || supplier;
+      }
+      if (!supplier || supplier === '__add_new__') {
+        showToast('Pasirinkite arba įveskite tiekėją.', 'error');
+        return;
+      }
+
       const unit = document.getElementById('new-cat-unit').value.trim() || 'vnt.';
       const price = parseFloat(document.getElementById('new-cat-price').value) || 0;
 
@@ -2588,19 +2877,35 @@
         return;
       }
 
-      catalog.unshift({
-        id: 'c_' + Date.now(),
-        name,
-        category,
-        supplier,
-        unit,
-        price
-      });
+      if (editingCatalogItemId) {
+        const existing = catalog.find(c => c.id === editingCatalogItemId);
+        if (existing) {
+          existing.name = name;
+          existing.url = url;
+          existing.category = category;
+          existing.supplier = supplier;
+          existing.unit = unit;
+          existing.price = price;
+        }
+        showToast('Kainyno įrašas atnaujintas!');
+      } else {
+        catalog.unshift({
+          id: 'c_' + Date.now(),
+          name,
+          url,
+          category,
+          supplier,
+          unit,
+          price
+        });
+        showToast('Naujas įrašas išsaugotas kainyne!');
+      }
+
       persistCatalog();
+      populateCategoryAndSupplierDropdowns();
       renderCatalogTable();
       renderServiceTemplatesTable();
       closeNewCatalogModal();
-      showToast('Naujas įrašas išsaugotas kainyne!');
     }
 
     // =========================================================================
@@ -2906,6 +3211,8 @@
         exportedAt: new Date().toISOString(),
         currentProjectId: project ? project.id : null,
         catalog,
+        customCategories,
+        customSuppliers,
         projects,
         currentProject: project
       };
@@ -3046,6 +3353,12 @@
           if (Array.isArray(parsed.catalog)) {
             catalog = parsed.catalog;
           }
+          if (Array.isArray(parsed.customCategories)) {
+            customCategories = parsed.customCategories;
+          }
+          if (Array.isArray(parsed.customSuppliers)) {
+            customSuppliers = parsed.customSuppliers;
+          }
           if (Array.isArray(parsed.projects)) {
             projects = parsed.projects.map(normalizeProject);
           }
@@ -3060,10 +3373,12 @@
           }
 
           persistCatalog();
+          persistCustomMeta();
           persistProjects();
           persistCurrent();
           hasUnsavedBackup = false;
           populateProjectInputs();
+          populateCategoryAndSupplierDropdowns();
           renderCatalogTable();
           renderServiceTemplatesTable();
           updateProjectsCountBadges();
@@ -3114,6 +3429,7 @@
       detectStorageEnvironment();
       loadState();
       hasUnsavedBackup = false;
+      populateCategoryAndSupplierDropdowns();
       populateProjectInputs();
       setEstimateView('man');
       switchTab('samata');

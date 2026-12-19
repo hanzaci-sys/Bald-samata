@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baldų Sąmata PRO — Sąmatų ir pasiūlymų skaičiuoklė</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js tiesioginiam PDF eksportavimui -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print styles: spausdinamas TIK švarus A4 komercinis pasiūlymas klientui */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-only-proposal {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      @page {
+        size: A4;
+        margin: 14mm 15mm;
+      }
+    }
+    #print-only-proposal {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- ==================== VIRŠUTINĖ NAVIGACIJA (DESKTOP & HEADER) ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm0 6h16M12 4v16" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 leading-tight text-sm sm:text-base tracking-tight">Baldų Sąmata <span class="text-blue-600">PRO</span></div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Nestandartinių baldų skaičiuoklė</div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl">
+        <button onclick="switchTab('samata')" id="nav-desktop-samata" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Sąmata</button>
+        <button onclick="switchTab('kalkuliatorius')" id="nav-desktop-kalkuliatorius" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Korpuso kalkuliatorius</button>
+        <button onclick="switchTab('kainynas')" id="nav-desktop-kainynas" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Mano kainynas</button>
+        <button onclick="switchTab('projektai')" id="nav-desktop-projektai" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all inline-flex items-center gap-1.5">
+          <span>Projektai</span>
+          <span id="nav-projects-count-desk" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">0</span>
+        </button>
+      </nav>
+
+      <!-- Greitieji veiksmai viršuje -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="saveCurrentProject()" title="Išsaugoti projektą" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden sm:inline">Išsaugoti</span>
+        </button>
+        <button onclick="openBackupModal()" id="btn-header-backup" title="Atsarginė kopija (eksportuoti / įkelti duomenis)" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden xl:inline">Kopija</span>
+          <span id="backup-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+        </button>
+        <button onclick="copyProposalText()" title="Kopijuoti tekstinį pasiūlymą" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          <span class="hidden lg:inline">Kopijuoti</span>
+        </button>
+        <button onclick="exportToPDF()" id="btn-header-pdf" title="Eksportuoti pasiūlymą į PDF" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 disabled:cursor-wait text-white text-sm font-semibold transition shadow-sm whitespace-nowrap shrink-0">
+          <!-- PDF atsisiuntimo ikona -->
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="hidden sm:inline">Eksportuoti PDF</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PAGRINDINIS TURINYS ==================== -->
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+
+    <!-- ĮSPĖJIMAS: Google Sites / ribota naršyklės atmintis -->
+    <div id="storage-warning-banner" class="hidden mb-5 bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-bold">!</div>
+          <div class="text-sm text-amber-950">
+            <div class="font-bold" id="storage-warning-title">Dėmesio: programėlė atidaryta įterptame lange (pvz., „Google Sites“)</div>
+            <p class="text-xs sm:text-sm text-amber-900/90 mt-0.5" id="storage-warning-text">
+              „Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio ir grąžinti senus duomenis. Kad neprarastumėte projektų ir kainyno, prieš išeidami atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 pl-11 md:pl-0">
+          <button onclick="exportBackupFile()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
+            Atsisiųsti kopiją (.json)
+          </button>
+          <button onclick="openBackupModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition">
+            Įkelti / kodas
+          </button>
+          <button onclick="dismissStorageWarning()" title="Slėpti šį pranešimą" class="p-2 rounded-xl text-amber-700 hover:bg-amber-100 transition text-xs font-bold">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SKILTIS 1: SĄMATA                                         -->
+    <!-- ========================================================= -->
+    <section id="tab-samata" class="tab-section">
+      <!-- Vaizdo perjungiklis: MAN vs KLIENTUI -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="inline-flex bg-slate-200/80 p-1 rounded-2xl w-full sm:w-auto">
+          <button onclick="setEstimateView('man')" id="view-btn-man" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2">
+            <span>MAN (Savikaina ir pelnas)</span>
+          </button>
+          <button onclick="setEstimateView('klientui')" id="view-btn-klientui" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2">
+            <span>KLIENTUI (Pasiūlymas)</span>
+          </button>
+        </div>
+
+        <!-- PVM perjungiklis -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-sm font-medium text-slate-700">Taikyti 21 % PVM</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-pvm" class="sr-only peer" onchange="updateProjectField('applyVat', this.checked)">
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- VAIZDAS: MAN (Savikaina ir pelnas) -->
+      <div id="estimate-view-man" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Kairė pusė (8 col): Formos ir skaičiavimai -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- 1. PROJEKTO DUOMENYS -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap bg-slate-50/60">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">1</span>
+                Projekto duomenys
+              </h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="saveAsNewProject()" title="Išsaugoti šią sąmatą kaip naują atskirą projektą" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition">
+                  + Saugoti kaip naują
+                </button>
+                <button onclick="openBackupModal()" id="project-status-badge" title="Spustelėkite atsarginei kopijai" class="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition">Išsaugoma automatiškai</button>
+              </div>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Projekto pavadinimas</label>
+                <input type="text" id="proj-title" oninput="updateProjectField('title', this.value)" placeholder="pvz., Virtuvės baldų komplektas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kliento vardas / įmonė</label>
+                <input type="text" id="proj-client" oninput="updateProjectField('clientName', this.value)" placeholder="Vardas Pavardė arba UAB..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kontaktai (tel. / el. paštas)</label>
+                <input type="text" id="proj-contact" oninput="updateProjectField('clientContact', this.value)" placeholder="+370 6... / el@pastas.lt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+                <input type="date" id="proj-date" oninput="updateProjectField('date', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Gamybos terminas</label>
+                <input type="text" id="proj-leadtime" oninput="updateProjectField('leadTime', this.value)" placeholder="pvz., 4–5 savaitės" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apmokėjimo / avanso sąlygos</label>
+                <input type="text" id="proj-advance" oninput="updateProjectField('advanceTerms', this.value)" placeholder="pvz., 50 % avansas pasirašant sutartį, 50 % po montavimo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pastabos</label>
+                <textarea id="proj-notes" rows="2" oninput="updateProjectField('notes', this.value)" placeholder="Papildomos pastabos, matavimo komentarai..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm resize-y"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. PLOKŠTĖS IR APDIRBIMAS -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">2</span>
+                Plokštės ir apdirbimas
+              </h2>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-600">Atraižos / atsarga:</label>
+                <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden">
+                  <input type="number" id="boards-waste" min="0" max="100" step="1" oninput="updateProjectField('boardWastePercent', parseFloat(this.value) || 0)" class="w-14 px-2 py-1 text-sm font-semibold text-center outline-none" />
+                  <span class="px-2 py-1 bg-slate-100 text-xs font-bold text-slate-600">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Plokščių sąrašas -->
+              <div id="boards-list" class="space-y-3"></div>
+
+              <!-- Mygtukai pridėti plokštę -->
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="openCatalogModal('board')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
+                  + Pasirinkti iš kainyno
+                </button>
+                <button onclick="addBoardRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                  + Tuščia eilutė
+                </button>
+              </div>
+
+              <!-- Gamybos paslaugos (Pjovimas, Briaunavimas, Gręžimas) -->
+              <div class="mt-5 pt-4 border-t border-slate-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Plokščių apdirbimo paslaugos</h3>
+                <div id="services-list" class="space-y-2.5"></div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button onclick="openCatalogModal('service')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                    + Pasirinkti iš ruošinių
+                  </button>
+                  <button onclick="addServiceRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    + Tuščia paslauga
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. FURNITŪRA IR PRIEDAI -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">3</span>
+                Furnitūra ir priedai
+              </h2>
+              <span id="hardware-subtotal-badge" class="text-sm font-bold text-slate-700">0,00 €</span>
+            </div>
+            <div class="p-5 space-y-4">
+              <div id="hardware-list" class="space-y-3"></div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="openCatalogModal('hardware')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
+                  + Pasirinkti iš kainyno
+                </button>
+                <button onclick="addHardwareRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                  + Tuščia eilutė
+                </button>
+              </div>
+
+              <!-- Smulki furnitūra (varžtai, ekscentrikai, klijai) -->
+              <div class="pt-4 border-t border-slate-200">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Smulki furnitūra (varžtai, ekscentrikai, klijai)</div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  <select id="small-hw-mode" onchange="updateSmallHw('mode', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
+                    <option value="percent">% nuo medžiagų ir furnitūros</option>
+                    <option value="fixed">Fiksuota suma (€)</option>
+                  </select>
+                  <div class="flex items-center gap-2 flex-1">
+                    <input type="number" id="small-hw-value" min="0" step="0.5" oninput="updateSmallHw('value', parseFloat(this.value) || 0)" class="w-28 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+                  </div>
+                  <div id="small-hw-calc" class="text-sm font-bold text-slate-800 text-right min-w-[80px]">0,00 €</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. NESTANDARTINĖS DALYS IR METALO DARBAI (PASIRENKAMA) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">4</span>
+                <h2 class="font-bold text-slate-900">Nestandartinės dalys ir metalo darbai</h2>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggle-custom-parts" class="sr-only peer" onchange="updateProjectField('enableCustomParts', this.checked)">
+                <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            </div>
+            <div id="custom-parts-body" class="p-5 space-y-4">
+              <p class="text-xs text-slate-500">Suvirinti metaliniai rėmai (pvz., 40×25 mm), miltelinis dažymas, stiklas, veidrodžiai, akmens stalviršiai ar subrangovų darbai.</p>
+              <div id="custom-parts-list" class="space-y-3"></div>
+              <button onclick="addCustomPartRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                + Pridėti nestandartinę dalį / subrangą
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. DARBAI IR LOGISTIKA -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">5</span>
+                Darbai ir logistika
+              </h2>
+              <span id="labor-subtotal-badge" class="text-sm font-bold text-slate-700">0,00 €</span>
+            </div>
+            <div class="p-5 space-y-4">
+              <div id="labor-list" class="space-y-3"></div>
+
+              <!-- Transportas ir užnešimas -->
+              <div class="pt-4 border-t border-slate-200">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Transportas ir užnešimas</div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  <select id="transport-mode" onchange="updateTransport('mode', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
+                    <option value="fixed">Fiksuota suma (€)</option>
+                    <option value="km">Atstumas (km × €/km)</option>
+                  </select>
+                  <div id="transport-inputs" class="flex items-center gap-2 flex-1"></div>
+                  <div id="transport-total" class="text-sm font-bold text-slate-800 text-right min-w-[80px]">0,00 €</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Dešinė pusė (4 col): LIPNI SUVESTINĖS KORTELĖ (MAN) -->
+        <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vidinė suvestinė (MAN)</div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-sm text-slate-300">Kaina klientui:</span>
+                <span id="sum-client-final" class="text-2xl font-extrabold tracking-tight">0,00 €</span>
+              </div>
+              <div id="sum-vat-subtitle" class="text-xs text-slate-400 text-right mt-0.5">Be PVM</div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Savikainos išklotinė -->
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-slate-600">
+                  <span>Plokštės ir apdirbimas</span>
+                  <span id="sum-cat-boards" class="font-semibold text-slate-900">0,00 €</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Furnitūra ir priedai</span>
+                  <span id="sum-cat-hardware" class="font-semibold text-slate-900">0,00 €</span>
+                </div>
+                <div id="sum-cat-custom-row" class="flex justify-between text-slate-600">
+                  <span>Nestandartinės dalys</span>
+                  <span id="sum-cat-custom" class="font-semibold text-slate-900">0,00 €</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Darbai ir logistika</span>
+                  <span id="sum-cat-labor" class="font-semibold text-slate-900">0,00 €</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200 flex justify-between font-bold text-slate-900">
+                  <span>Bendra savikaina</span>
+                  <span id="sum-total-cost">0,00 €</span>
+                </div>
+              </div>
+
+              <!-- Vizuali proporcijų juosta -->
+              <div>
+                <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                  <div id="bar-boards" class="bg-blue-500 h-full transition-all" style="width: 25%" title="Plokštės"></div>
+                  <div id="bar-hardware" class="bg-indigo-500 h-full transition-all" style="width: 25%" title="Furnitūra"></div>
+                  <div id="bar-custom" class="bg-amber-500 h-full transition-all" style="width: 0%" title="Nestandartinės"></div>
+                  <div id="bar-labor" class="bg-slate-500 h-full transition-all" style="width: 25%" title="Darbai"></div>
+                  <div id="bar-profit" class="bg-emerald-500 h-full transition-all" style="width: 25%" title="Pelnas"></div>
+                </div>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-500">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Plokštės</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Furnitūra</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Darbai</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Pelnas</span>
+                </div>
+              </div>
+
+              <!-- Antkainio ir nuolaidos nustatymai -->
+              <div class="pt-3 border-t border-slate-200 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Antkainis / Pelnas</label>
+                  <div class="flex gap-2">
+                    <select id="pricing-markup-mode" onchange="updatePricing('markupMode', this.value)" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
+                      <option value="percent">Antkainis (%)</option>
+                      <option value="fixed">Norimas pelnas (€)</option>
+                    </select>
+                    <input type="number" id="pricing-markup-value" min="0" step="1" oninput="updatePricing('markupValue', parseFloat(this.value) || 0)" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none" />
+                  </div>
+                  <div class="flex gap-1.5 mt-2">
+                    <button onclick="setQuickMarkup(0)" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">0 %</button>
+                    <button onclick="setQuickMarkup(20)" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">+20 %</button>
+                    <button onclick="setQuickMarkup(35)" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">+35 %</button>
+                    <button onclick="setQuickMarkup(50)" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">+50 %</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nuolaida klientui</label>
+                  <div class="flex gap-2">
+                    <select id="pricing-discount-mode" onchange="updatePricing('discountMode', this.value)" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
+                      <option value="percent">Nuolaida (%)</option>
+                      <option value="fixed">Nuolaida (€)</option>
+                    </select>
+                    <input type="number" id="pricing-discount-value" min="0" step="1" oninput="updatePricing('discountValue', parseFloat(this.value) || 0)" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Grynas pelnas ir marža -->
+              <div class="pt-3 border-t border-slate-200 bg-emerald-50/80 -mx-5 -mb-5 px-5 py-4 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Grynas pelnas</div>
+                  <div id="sum-net-profit" class="text-xl font-extrabold text-emerald-900">0,00 €</div>
+                </div>
+                <span id="sum-margin-badge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">Marža: 0,0 %</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VAIZDAS: KLIENTUI (Komercinis pasiūlymas) -->
+      <div id="estimate-view-klientui" class="hidden max-w-4xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-50 border border-blue-200 px-4 py-3 rounded-2xl">
+          <div class="text-sm text-blue-900 font-medium">Tai švarus komercinio pasiūlymo vaizdas klientui (be savikainos ir antkainio).</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyProposalText()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">Kopijuoti tekstą</button>
+            <button onclick="printProposal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition">Spausdinti</button>
+            <button onclick="exportToPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">Atsisiųsti PDF</button>
+          </div>
+        </div>
+        <div id="client-proposal-preview" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SKILTIS 2: GREITASIS KORPUSO KALKULIATORIUS               -->
+    <!-- ========================================================= -->
+    <section id="tab-kalkuliatorius" class="tab-section hidden">
+      <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/70">
+          <h1 class="text-xl font-bold text-slate-900">Greitasis korpuso kalkuliatorius</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Įveskite išorinius spintelės ar spintos matmenis (mm) – automatiškai apskaičiuosime plokščių plotą, briauną ir lankstus.</p>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <!-- Įvesties laukai -->
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Baldo / modulio pavadinimas</label>
+              <input type="text" id="calc-name" value="Spinta / Korpusas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-blue-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Plotis (mm)</label>
+                <input type="number" id="calc-w" value="800" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Aukštis (mm)</label>
+                <input type="number" id="calc-h" value="2200" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Gylis (mm)</label>
+                <input type="number" id="calc-d" value="600" min="100" step="10" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Plokštės storis</label>
+                <input type="number" id="calc-t" value="18" min="10" max="40" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lentynų sk.</label>
+                <input type="number" id="calc-shelves" value="4" min="0" max="20" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Durelių sk.</label>
+                <input type="number" id="calc-doors" value="2" min="0" max="6" oninput="calculateCabinet()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-right outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-4 pt-1">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="calc-inc-facades" checked onchange="calculateCabinet()" class="w-4 h-4 rounded text-blue-600" />
+                <span>Skaičiuoti fasadus (dureles)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="calc-inc-hdf" checked onchange="calculateCabinet()" class="w-4 h-4 rounded text-blue-600" />
+                <span>Skaičiuoti galinę HDF sienelę</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Rezultatai -->
+          <div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+            <div class="space-y-3 text-sm">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Preliminarus poreikis</div>
+              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
+                <span class="text-slate-600">Korpuso LMDP (be atsargos)</span>
+                <span id="res-lmdp" class="font-bold text-slate-900">0,00 m²</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
+                <span class="text-slate-600">Fasadai (durelių plotas)</span>
+                <span id="res-facades" class="font-bold text-slate-900">0,00 m²</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
+                <span class="text-slate-600">Galinė HDF sienelė</span>
+                <span id="res-hdf" class="font-bold text-slate-900">0,00 m²</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-200/80">
+                <span class="text-slate-600">Briaunos metražas</span>
+                <span id="res-edge" class="font-bold text-slate-900">0,0 m</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-slate-600">Rekomenduojami lankstai</span>
+                <span id="res-hinges" class="font-bold text-blue-700">0 vnt.</span>
+              </div>
+            </div>
+
+            <button onclick="transferCabinetToEstimate()" class="mt-5 w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              + Pridėti apskaičiuotas medžiagas į sąmatą
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SKILTIS 3: MANO KAINYNAS                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-kainynas" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">Mano kainynas</h1>
+            <p class="text-sm text-slate-500">Tvarkykite medžiagų, furnitūros ir apdirbimo paslaugų ruošinius bei jų bazines kainas.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openNewCatalogItemModal('service')" id="btn-add-service-template" class="hidden px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
+              + Pridėti apdirbimo paslaugą
+            </button>
+            <button onclick="openNewCatalogItemModal('board')" id="btn-add-material-item" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
+              + Pridėti naują prekę
+            </button>
+          </div>
+        </div>
+
+        <!-- Vidinės skiltys: Medžiagos ir furnitūra vs Apdirbimo paslaugos -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl mb-5 w-full sm:w-auto">
+          <button onclick="switchCatalogSubtab('materials')" id="cat-subtab-materials" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+            Medžiagos ir furnitūra
+          </button>
+          <button onclick="switchCatalogSubtab('services')" id="cat-subtab-services" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+            <span>Apdirbimo paslaugos</span>
+            <span id="service-templates-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">0</span>
+          </button>
+        </div>
+
+        <!-- SUB-SKILTIS A: MEDŽIAGOS IR FURNITŪRA -->
+        <div id="catalog-panel-materials">
+          <!-- Filtrai -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            <input type="text" id="cat-search" oninput="renderCatalogTable()" placeholder="Ieškoti pagal pavadinimą..." class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+            <select id="cat-filter-category" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
+              <option value="all">Visos kategorijos</option>
+              <option value="board">Plokštės ir stalviršiai</option>
+              <option value="hinge">Lankstai</option>
+              <option value="drawer">Stalčių sistemos</option>
+              <option value="lift">Pakėlimo mechanizmai</option>
+              <option value="accessory">Kiti priedai</option>
+            </select>
+            <select id="cat-filter-supplier" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
+              <option value="all">Visi tiekėjai</option>
+              <option value="UAB Eugenitas">UAB Eugenitas</option>
+              <option value="Ulmas">Ulmas</option>
+              <option value="Brasa">Brasa</option>
+              <option value="Blulita">Blulita</option>
+              <option value="Furnitanas">Furnitanas</option>
+              <option value="Jurga">Jurga</option>
+              <option value="Darval">Darval</option>
+              <option value="Trukmė">Trukmė</option>
+              <option value="Kita">Kita</option>
+            </select>
+          </div>
+
+          <!-- Lentelė -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
+                  <th class="py-3 px-3 rounded-tl-xl">Pavadinimas</th>
+                  <th class="py-3 px-3">Kategorija</th>
+                  <th class="py-3 px-3">Tiekėjas</th>
+                  <th class="py-3 px-3">Vnt.</th>
+                  <th class="py-3 px-3 text-right">Bazinė kaina (€)</th>
+                  <th class="py-3 px-3 text-right rounded-tr-xl">Veiksmai</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB-SKILTIS B: APDIRBIMO PASLAUGOS (RUOŠINIAI) -->
+        <div id="catalog-panel-services" class="hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <input type="text" id="srv-cat-search" oninput="renderServiceTemplatesTable()" placeholder="Ieškoti paslaugos (pvz., pjovimas, laminavimas, CNC)..." class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+            <select id="srv-cat-filter-supplier" onchange="renderServiceTemplatesTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
+              <option value="all">Visi tiekėjai</option>
+              <option value="UAB Eugenitas">UAB Eugenitas</option>
+              <option value="Ulmas">Ulmas</option>
+              <option value="Brasa">Brasa</option>
+              <option value="Trukmė">Trukmė</option>
+              <option value="Kita">Kita</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
+                  <th class="py-3 px-3 rounded-tl-xl">Apdirbimo paslauga</th>
+                  <th class="py-3 px-3">Tiekėjas / Centras</th>
+                  <th class="py-3 px-3">Mato vnt.</th>
+                  <th class="py-3 px-3 text-right">Įkainis (€)</th>
+                  <th class="py-3 px-3 text-right rounded-tr-xl">Veiksmai</th>
+                </tr>
+              </thead>
+              <tbody id="service-templates-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SKILTIS 4: PROJEKTAI                                      -->
+    <!-- ========================================================= -->
+    <section id="tab-projektai" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>Išsaugoti projektai</span>
+              <span id="projects-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0</span>
+            </h1>
+            <p class="text-sm text-slate-500">Visi projektai saugomi jūsų naršyklėje. Galite atsidaryti senesnį, dubliuoti arba išsaugoti naują.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openClearAllProjectsModal()" id="btn-clear-all-projects" class="hidden px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-semibold transition">
+              Ištrinti visus
+            </button>
+            <button onclick="saveAsNewProject()" class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
+              Saugoti kaip naują
+            </button>
+            <button onclick="saveCurrentProject()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              Išsaugoti dabartinį
+            </button>
+            <button onclick="createNewBlankProject()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
+              + Naujas projektas
+            </button>
+          </div>
+        </div>
+
+        <!-- Atsarginė kopija ir atkūrimas -->
+        <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-700">
+            <div class="font-bold text-slate-900">Atsarginė kopija ir duomenų perkėlimas</div>
+            <div id="projects-storage-status" class="text-xs text-slate-500 mt-0.5">Saugomi visi projektai, kainynas ir apdirbimo paslaugų ruošiniai.</div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="exportBackupFile()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
+              ↓ Atsisiųsti visus (.json)
+            </button>
+            <button onclick="triggerBackupFileInput()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
+              ↑ Įkelti iš failo (.json)
+            </button>
+            <button onclick="openBackupModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold transition">
+              Kopijos kodas
+            </button>
+          </div>
+        </div>
+
+        <!-- Paslėptas failo pasirinkimo laukas (.json) -->
+        <input type="file" id="backup-file-input" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
+
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILI APATINĖ NAVIGACIJA ==================== -->
+  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <button onclick="switchTab('samata')" id="nav-mobile-samata" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      <span>Sąmata</span>
+    </button>
+    <button onclick="switchTab('kalkuliatorius')" id="nav-mobile-kalkuliatorius" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      <span>Korpusas</span>
+    </button>
+    <button onclick="switchTab('kainynas')" id="nav-mobile-kainynas" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+      <span>Kainynas</span>
+    </button>
+    <button onclick="switchTab('projektai')" id="nav-mobile-projektai" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+      <span>Projektai</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALAS: PASIRINKTI IŠ KAINYNO ==================== -->
+  <div id="catalog-picker-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="picker-modal-title" class="font-bold text-slate-900 text-lg">Pasirinkti iš kainyno</h3>
+        <button onclick="closeCatalogModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-100">
+        <input type="text" id="picker-search" oninput="renderCatalogPickerList()" placeholder="Ieškoti prekės arba tiekėjo..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+      </div>
+      <div id="picker-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALAS: NAUJA KAINYNO PREKĖ ==================== -->
+  <div id="new-catalog-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-lg">Pridėti prekę į kainyną</h3>
+        <button onclick="closeNewCatalogModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pavadinimas</label>
+          <input type="text" id="new-cat-name" placeholder="pvz., Blum CLIP top lankstas arba Pjovimas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategorija</label>
+            <select id="new-cat-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+              <option value="board">Plokštės ir stalviršiai</option>
+              <option value="service">Apdirbimo paslaugos</option>
+              <option value="hinge">Lankstai</option>
+              <option value="drawer">Stalčių sistemos</option>
+              <option value="lift">Pakėlimo mechanizmai</option>
+              <option value="accessory">Kiti priedai</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tiekėjas</label>
+            <select id="new-cat-supplier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+              <option value="UAB Eugenitas">UAB Eugenitas</option>
+              <option value="Ulmas">Ulmas</option>
+              <option value="Brasa">Brasa</option>
+              <option value="Blulita">Blulita</option>
+              <option value="Furnitanas">Furnitanas</option>
+              <option value="Jurga">Jurga</option>
+              <option value="Darval">Darval</option>
+              <option value="Trukmė">Trukmė</option>
+              <option value="Kita">Kita</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mato vienetas</label>
+            <input type="text" id="new-cat-unit" placeholder="vnt., m², m, lapas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bazinė kaina (€)</label>
+            <input type="number" id="new-cat-price" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeNewCatalogModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Atšaukti</button>
+          <button onclick="saveNewCatalogItem()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">Išsaugoti į kainyną</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALAS: ATSARGINĖ KOPIJA IR ATKŪRIMAS ==================== -->
+  <div id="backup-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-lg">Atsarginė kopija ir duomenų atkūrimas</h3>
+          <p class="text-xs text-slate-500">Išsaugokite arba perkelkite visus projektus, kainyną ir apdirbimo paslaugas.</p>
+        </div>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Būsenos informacija -->
+        <div id="backup-modal-status" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+
+        <!-- A: Failu (.json) -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Atsarginė kopija failu (.json)</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupFile()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shadow-sm">
+              ↓ Atsisiųsti kopiją (.json)
+            </button>
+            <button onclick="triggerBackupFileInput()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+              ↑ Įkelti kopiją (.json)
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Galite įkelti tiek pilną atsarginę kopiją, tiek vieną atskirai eksportuotą projektą.</p>
+        </div>
+
+        <!-- B: Teksto kodu (jei Google Sites blokuoja atsisiuntimą) -->
+        <div class="space-y-2.5 pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Kopija teksto kodu (veikia ir „Google Sites“)</div>
+            <button onclick="generateBackupCode()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+              Sugeneruoti ir kopijuoti kodą
+            </button>
+          </div>
+          <textarea id="backup-code-textarea" rows="5" placeholder="Čia atsiras sugeneruotas kodas arba įklijuokite anksčiau išsaugotą kopijos kodą (JSON)..." class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-blue-500 bg-slate-50 resize-y"></textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="importBackupFromText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+              Atkurti duomenis iš kodo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALAS: PATVIRTINTI VISŲ PROJEKTŲ IŠTRYNIMĄ ==================== -->
+  <div id="confirm-clear-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-lg">Ištrinti visus projektus?</h3>
+        <button onclick="closeClearAllProjectsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-600">Visi išsaugoti projektai bus visam laikui pašalinti iš šio įrenginio naršyklės. <strong>„Mano kainynas“</strong> ir apdirbimo paslaugų ruošiniai liks nepaliesti.</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeClearAllProjectsModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Atšaukti</button>
+          <button onclick="confirmClearAllProjects()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">Taip, ištrinti visus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST PRANEŠIMAI ==================== -->
+  <div id="toast-container" class="no-print fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== TIK SPAUSDINIMUI (A4 PDF PASIŪLYMAS) ==================== -->
+  <div id="print-only-proposal"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIKA ==================== -->
+  <script>
+    // =========================================================================
+    // 1. PRADINIAI DUOMENYS: KAINYNAS IR PROJEKTŲ RAKTAI
+    // =========================================================================
+    const STORAGE_KEYS = {
+      CATALOG: 'baldu_samata_pro_catalog_v2',
+      PROJECTS: 'baldu_samata_pro_projects_v4',
+      CURRENT: 'baldu_samata_pro_current_v4',
+      LAST_BACKUP: 'baldu_samata_pro_last_backup_v2'
+    };
+
+    // Seni projektų raktai, kuriuos automatiškai išvalome, palikdami visą kainyną ir apdirbimo paslaugas
+    const LEGACY_PROJECT_KEYS = [
+      'baldu_samata_pro_projects_v3',
+      'baldu_samata_pro_current_v3',
+      'baldu_samata_pro_projects_v2',
+      'baldu_samata_pro_current_v2',
+      'baldu_samata_pro_projects_v1',
+      'baldu_samata_pro_current_v1'
+    ];
+
+    const CATEGORY_LABELS = {
+      board: 'Plokštės ir stalviršiai',
+      service: 'Apdirbimo paslaugos',
+      hinge: 'Lankstai',
+      drawer: 'Stalčių sistemos',
+      lift: 'Pakėlimo mechanizmai',
+      accessory: 'Kiti priedai'
+    };
+
+    // Baziniai plokščių apdirbimo paslaugų ruošiniai (išlieka visiškai nepaliesti pašalinus projektus)
+    const DEFAULT_SERVICE_TEMPLATES = [
+      { id: 'cs_eug1', name: 'Pjovimas LMDP 18 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
+      { id: 'cs_eug2', name: 'Pjovimas HDF', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
+      { id: 'cs_eug3', name: 'Laminavimas briauna 23×0.45 / 0.6', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.70 },
+      { id: 'cs_eug4', name: 'Laminavimas briauna 23×2', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 1.05 },
+      { id: 'cs_eug5', name: 'Kreivalinijinis, rankinis laminavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 3.00 },
+      { id: 'cs_eug6', name: 'Frezavimas FR-BR 1', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 2.50 },
+      { id: 'cs_ulm1', name: 'Plokščių pjovimas', category: 'service', supplier: 'Ulmas', unit: 'lapas', price: 22.00 },
+      { id: 'cs_ulm2', name: 'Briaunavimas (standartinis)', category: 'service', supplier: 'Ulmas', unit: 'm', price: 2.00 },
+      { id: 'cs_ulm3', name: 'Gręžimas / frezavimas (CNC)', category: 'service', supplier: 'Ulmas', unit: 'vnt.', price: 1.50 }
+    ];
+
+    const DEFAULT_CATALOG = [
+      ...DEFAULT_SERVICE_TEMPLATES,
+      // UAB Eugenitas (iš užsakymo Nr. 88952)
+      { id: 'c_eug1', name: 'SANDELYS 112_PE_18LMDP Pilkas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 11.66 },
+      { id: 'c_eug2', name: 'ULMAS 0381 BS 18LMDP Bukas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 69.70 },
+      { id: 'c_eug3', name: 'SANDELYS HDF PILKA (Pilka šviesi)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 4.73 },
+      { id: 'c_eug4', name: 'Briauna 23×0.45 203(s) Pilka 23×0.6', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.20 },
+      { id: 'c_eug5', name: 'Briauna 23×2 203(s) Pilka', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.52 },
+      { id: 'c_eug6', name: 'Briauna 23×2 4849 REHAU (Pirkimas)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.70 },
+
+      // Plokštės ir stalviršiai
+      { id: 'c1', name: 'LMDP 18 mm (Egger / Kronospan, standartinis dekoras)', category: 'board', supplier: 'Ulmas', unit: 'm²', price: 16.50 },
+      { id: 'c2', name: 'MDF 19 mm dažytas matinis (fasadams)', category: 'board', supplier: 'Trukmė', unit: 'm²', price: 85.00 },
+      { id: 'c3', name: 'HDF 3 mm balta / pilka (galinė sienelė)', category: 'board', supplier: 'Ulmas', unit: 'm²', price: 5.50 },
+      { id: 'c4', name: 'Compact HPL 12 mm stalviršis', category: 'board', supplier: 'Ulmas', unit: 'm²', price: 145.00 },
+      { id: 'c5', name: 'HPL 38 mm virtuvinis stalviršis', category: 'board', supplier: 'Trukmė', unit: 'm²', price: 58.00 },
+      { id: 'c6', name: 'ABS briauna 0,8–2 mm', category: 'board', supplier: 'Ulmas', unit: 'm', price: 0.90 },
+
+      // Lankstai
+      { id: 'c7', name: 'Blum CLIP top BLUMOTION 110° lankstas su plokštele', category: 'hinge', supplier: 'Blulita', unit: 'vnt.', price: 5.85 },
+      { id: 'c8', name: 'Grass Tiomos 110° lankstas su pritraukimu', category: 'hinge', supplier: 'Furnitanas', unit: 'vnt.', price: 5.40 },
+      { id: 'c9', name: 'Häfele Metalla 110° lankstas su pritraukimu', category: 'hinge', supplier: 'Brasa', unit: 'vnt.', price: 3.90 },
+      { id: 'c10', name: 'GTV / FGV lankstas su pritraukimu', category: 'hinge', supplier: 'Jurga', unit: 'vnt.', price: 2.20 },
+
+      // Stalčių sistemos
+      { id: 'c11', name: 'Blum MERIVOBOX stalčiaus komplektas (L=500 mm)', category: 'drawer', supplier: 'Blulita', unit: 'kompl.', price: 52.00 },
+      { id: 'c12', name: 'Blum LEGRABOX stalčiaus komplektas (L=500 mm)', category: 'drawer', supplier: 'Blulita', unit: 'kompl.', price: 78.00 },
+      { id: 'c13', name: 'Grass Nova Pro Scala stalčiaus komplektas', category: 'drawer', supplier: 'Furnitanas', unit: 'kompl.', price: 56.00 },
+      { id: 'c14', name: 'Grass Vionaro stalčiaus komplektas', category: 'drawer', supplier: 'Furnitanas', unit: 'kompl.', price: 72.00 },
+      { id: 'c15', name: 'GTV AXIS PRO stalčiaus komplektas', category: 'drawer', supplier: 'Ulmas', unit: 'kompl.', price: 29.50 },
+      { id: 'c16', name: 'Matrix Box Slim stalčiaus komplektas', category: 'drawer', supplier: 'Brasa', unit: 'kompl.', price: 36.00 },
+
+      // Pakėlimo mechanizmai
+      { id: 'c17', name: 'Blum AVENTOS HK top pakėlimo mechanizmas', category: 'lift', supplier: 'Blulita', unit: 'kompl.', price: 68.00 },
+      { id: 'c18', name: 'Blum AVENTOS HF sulankstomų durelių pakėlėjas', category: 'lift', supplier: 'Blulita', unit: 'kompl.', price: 118.00 },
+      { id: 'c19', name: 'Grass Kinvaro pakėlimo mechanizmas', category: 'lift', supplier: 'Furnitanas', unit: 'kompl.', price: 64.00 },
+
+      // Kiti priedai
+      { id: 'c20', name: 'Baldinė rankenėlė (juoda matinė / auksas)', category: 'accessory', supplier: 'Ulmas', unit: 'vnt.', price: 4.50 },
+      { id: 'c21', name: 'Aliuminio Gola profilis (juodas / antracitas)', category: 'accessory', supplier: 'Brasa', unit: 'm', price: 14.00 },
+      { id: 'c22', name: 'LED apšvietimo komplektas (profilis, juosta, maitinimas, sensorius)', category: 'accessory', supplier: 'Brasa', unit: 'kompl.', price: 95.00 },
+      { id: 'c23', name: 'Virtuvinės reguliuojamos kojelės H=100 mm', category: 'accessory', supplier: 'Ulmas', unit: 'vnt.', price: 0.85 },
+      { id: 'c24', name: 'Ištraukiama šiukšliadėžių sistema rūšiavimui (600 mm)', category: 'accessory', supplier: 'Furnitanas', unit: 'kompl.', price: 115.00 },
+      { id: 'c25', name: 'Cargo ištraukiamas krepšys (300 mm, su pritraukimu)', category: 'accessory', supplier: 'Darval', unit: 'kompl.', price: 89.00 }
+    ];
+
+    function getTodayDate() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function generateProjectId() {
+      return 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function createBlankProject() {
+      return {
+        id: generateProjectId(),
+        title: '',
+        clientName: '',
+        clientContact: '',
+        date: getTodayDate(),
+        leadTime: '4–5 savaitės',
+        advanceTerms: '50 % avansas pasirašant sutartį, 50 % po montavimo',
+        notes: '',
+        applyVat: true,
+        boardWastePercent: 15,
+        boards: [],
+        services: [
+          { id: 's1', name: 'Plokščių pjovimas', unit: 'lap.', qty: 0, price: 22.00 },
+          { id: 's2', name: 'Briaunavimas', unit: 'm', qty: 0, price: 2.00 }
+        ],
+        hardware: [],
+        smallHardware: { mode: 'percent', value: 5 },
+        enableCustomParts: false,
+        customParts: [],
+        labor: [
+          { id: 'l1', name: 'Projektavimas ir matavimas', mode: 'fixed', qty: 1, rate: 0 },
+          { id: 'l2', name: 'Gamyba ir surinkimas dirbtuvėse', mode: 'hours', qty: 0, rate: 25.00 },
+          { id: 'l3', name: 'Montavimas objekte', mode: 'hours', qty: 0, rate: 30.00 }
+        ],
+        transport: { mode: 'fixed', qty: 1, rate: 0 },
+        pricing: {
+          markupMode: 'percent',
+          markupValue: 35,
+          discountMode: 'percent',
+          discountValue: 0
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. PROGRAMĖLĖS BŪSENA (STATE) IR SAUGOJIMO PATIKRA
+    // =========================================================================
+    let catalog = [];
+    let projects = [];
+    let project = null;
+    let currentTab = 'samata';
+    let currentEstimateView = 'man'; // 'man' | 'klientui'
+    let currentCatalogSubtab = 'materials'; // 'materials' | 'services'
+    let pickerTargetType = 'hardware'; // 'board' | 'hardware' | 'service'
+
+    // Atminties būsenos (Google Sites / iframe ir localStorage patikra)
+    let storageAvailable = true;
+    let isEmbeddedContext = false;
+    let hasUnsavedBackup = false;
+    let warningDismissedThisSession = false;
+    let lastBackupAt = null;
+
+    function detectStorageEnvironment() {
+      try {
+        const host = (window.location && window.location.hostname) || '';
+        const protocol = (window.location && window.location.protocol) || '';
+        const isLocalFile = protocol === 'file:';
+        const isGoogleEmbedHost =
+          host.includes('googleusercontent.com') ||
+          host.includes('atari-embeds') ||
+          host.includes('sites.google.com');
+        let inIframe = false;
+        try {
+          inIframe = window.self !== window.top;
+        } catch (e) {
+          inIframe = true; // Cross-origin iframe
+        }
+        isEmbeddedContext = inIframe || (isGoogleEmbedHost && !isLocalFile);
+      } catch (e) {
+        isEmbeddedContext = true;
+      }
+
+      // Realus localStorage veikimo testas
+      try {
+        const testKey = '__baldu_samata_storage_test__';
+        localStorage.setItem(testKey, '1');
+        const check = localStorage.getItem(testKey);
+        localStorage.removeItem(testKey);
+        storageAvailable = check === '1';
+      } catch (e) {
+        storageAvailable = false;
+      }
+    }
+
+    function normalizeProject(p) {
+      if (!p || typeof p !== 'object') return createBlankProject();
+      return {
+        id: p.id || generateProjectId(),
+        title: p.title ?? '',
+        clientName: p.clientName ?? '',
+        clientContact: p.clientContact ?? '',
+        date: p.date || getTodayDate(),
+        leadTime: p.leadTime ?? '',
+        advanceTerms: p.advanceTerms ?? '',
+        notes: p.notes ?? '',
+        applyVat: !!p.applyVat,
+        boardWastePercent: p.boardWastePercent ?? 0,
+        boards: Array.isArray(p.boards) ? p.boards : [],
+        services: Array.isArray(p.services) ? p.services : [],
+        hardware: Array.isArray(p.hardware) ? p.hardware : [],
+        smallHardware: (p.smallHardware && typeof p.smallHardware === 'object') ? p.smallHardware : { mode: 'percent', value: 0 },
+        enableCustomParts: !!p.enableCustomParts,
+        customParts: Array.isArray(p.customParts) ? p.customParts : [],
+        labor: Array.isArray(p.labor) ? p.labor : [],
+        transport: (p.transport && typeof p.transport === 'object') ? p.transport : { mode: 'fixed', qty: 1, rate: 0 },
+        pricing: (p.pricing && typeof p.pricing === 'object') ? p.pricing : { markupMode: 'percent', markupValue: 0, discountMode: 'percent', discountValue: 0 }
+      };
+    }
+
+    function isCurrentProjectSaved() {
+      return !!(project && project.id && projects.some(p => p.id === project.id));
+    }
+
+    function syncCurrentIntoProjects(addIfMissing = false) {
+      if (!project || !project.id) return false;
+      const idx = projects.findIndex(p => p.id === project.id);
+      if (idx >= 0) {
+        projects[idx] = JSON.parse(JSON.stringify(project));
+        return true;
+      }
+      if (addIfMissing) {
+        projects.unshift(JSON.parse(JSON.stringify(project)));
+        return true;
+      }
+      return false;
+    }
+
+    function updateProjectsCountBadges() {
+      const count = projects.length;
+      const deskBadge = document.getElementById('nav-projects-count-desk');
+      const tabBadge = document.getElementById('projects-count-badge');
+      const clearBtn = document.getElementById('btn-clear-all-projects');
+
+      if (deskBadge) deskBadge.textContent = count;
+      if (tabBadge) tabBadge.textContent = count;
+      if (clearBtn) clearBtn.classList.toggle('hidden', count === 0);
+    }
+
+    function fmtDateTimeLt(iso) {
+      if (!iso) return '';
+      try {
+        return new Date(iso).toLocaleString('lt-LT', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function updateStorageStatusUI(writeOk = true) {
+      const badge = document.getElementById('project-status-badge');
+      const alertDot = document.getElementById('backup-alert-dot');
+      const banner = document.getElementById('storage-warning-banner');
+      const warnTitle = document.getElementById('storage-warning-title');
+      const warnText = document.getElementById('storage-warning-text');
+      const projStatus = document.getElementById('projects-storage-status');
+      const modalStatus = document.getElementById('backup-modal-status');
+
+      const healthy = storageAvailable && writeOk;
+      const isSaved = isCurrentProjectSaved();
+      const backupNote = lastBackupAt ? ` Paskutinė kopija: ${fmtDateTimeLt(lastBackupAt)}.` : '';
+
+      if (badge) {
+        if (!healthy) {
+          badge.textContent = '⚠ Saugojimas ribotas — darykite kopiją';
+          badge.className = 'text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-full transition';
+        } else if (!isSaved) {
+          badge.textContent = 'Neišsaugotas juodraštis';
+          badge.className = 'text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1 rounded-full transition';
+        } else if (isEmbeddedContext) {
+          badge.textContent = 'Google Sites — darykite kopiją';
+          badge.className = 'text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition';
+        } else {
+          badge.textContent = 'Išsaugoma automatiškai';
+          badge.className = 'text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition';
+        }
+      }
+
+      if (alertDot) {
+        alertDot.classList.toggle('hidden', healthy && !isEmbeddedContext);
+      }
+
+      if (banner) {
+        const showBanner = (!healthy || isEmbeddedContext) && !warningDismissedThisSession;
+        banner.classList.toggle('hidden', !showBanner);
+        if (!healthy && warnTitle && warnText) {
+          warnTitle.textContent = 'Naršyklė blokuoja automatinį duomenų išsaugojimą';
+          warnText.textContent = 'Jūsų pakeitimai šiuo metu laikomi tik laikinai (uždarius puslapį dings). Prieš išeidami būtinai atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.';
+        } else if (isEmbeddedContext && warnTitle && warnText) {
+          warnTitle.textContent = 'Dėmesio: programėlė atidaryta įterptame lange (pvz., „Google Sites“)';
+          warnText.textContent = '„Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio ir grąžinti senus duomenis. Norėdami garantuotai išsaugoti projektus ir kainyną, atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.';
+        }
+      }
+
+      if (projStatus) {
+        if (!healthy) {
+          projStatus.textContent = 'Naršyklės atmintis blokuojama — naudokite atsarginę kopiją (.json) arba kodą.' + backupNote;
+        } else if (isEmbeddedContext) {
+          projStatus.textContent = '„Google Sites“ aplinkoje rekomenduojame prieš išeinant atsisiųsti kopiją (.json).' + backupNote;
+        } else {
+          projStatus.textContent = 'Duomenys automatiškai saugomi šiame įrenginyje. Kopija leidžia perkelti juos į kitą įrenginį.' + backupNote;
+        }
+      }
+
+      if (modalStatus) {
+        const modeText = !healthy
+          ? 'Automatinis saugojimas šiame lange <strong>neveikia / blokuojamas</strong>.'
+          : isEmbeddedContext
+            ? 'Aptikta <strong>„Google Sites“ / įterpto lango</strong> aplinka — atnaujinus puslapį duomenys gali atsistatyti į pradinius.'
+            : 'Automatinis saugojimas naršyklėje <strong>veikia</strong>.';
+        modalStatus.innerHTML = `${modeText}<br>Dabartinėje sesijoje yra: <strong>${projects.length} proj.</strong> ir <strong>${catalog.length} kainyno įrašai</strong>.${backupNote ? `<br>${escHtml(backupNote.trim())}` : ''}`;
+      }
+    }
+
+    function dismissStorageWarning() {
+      warningDismissedThisSession = true;
+      const banner = document.getElementById('storage-warning-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function loadState() {
+      try {
+        if (storageAvailable) {
+          // Išvalome senus projektų raktus (v1/v2/v3), išsaugodami kainyną ir apdirbimo paslaugas
+          LEGACY_PROJECT_KEYS.forEach(key => {
+            try { localStorage.removeItem(key); } catch (e) { /* ignoruojame */ }
+          });
+
+          lastBackupAt = localStorage.getItem(STORAGE_KEYS.LAST_BACKUP) || null;
+          const savedCatalog = localStorage.getItem(STORAGE_KEYS.CATALOG);
+          catalog = savedCatalog ? JSON.parse(savedCatalog) : [...DEFAULT_CATALOG];
+
+          // Jei vartotojas jau turėjo išsaugotą kainyną be apdirbimo paslaugų, pridedame bazinius ruošinius
+          if (!catalog.some(item => item.category === 'service')) {
+            catalog = [...DEFAULT_SERVICE_TEMPLATES, ...catalog];
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+          }
+
+          const savedProjects = localStorage.getItem(STORAGE_KEYS.PROJECTS);
+          if (savedProjects) {
+            const parsedProjects = JSON.parse(savedProjects);
+            projects = Array.isArray(parsedProjects) ? parsedProjects.map(normalizeProject) : [];
+          } else {
+            projects = [];
+            localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+          }
+
+          const savedCurrent = localStorage.getItem(STORAGE_KEYS.CURRENT);
+          if (savedCurrent) {
+            project = normalizeProject(JSON.parse(savedCurrent));
+            syncCurrentIntoProjects(false);
+          } else {
+            project = createBlankProject();
+            localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify(project));
+          }
+        } else {
+          catalog = [...DEFAULT_CATALOG];
+          projects = [];
+          project = createBlankProject();
+        }
+      } catch (e) {
+        console.error('Klaida įkeliant duomenis:', e);
+        storageAvailable = false;
+        catalog = [...DEFAULT_CATALOG];
+        projects = [];
+        project = createBlankProject();
+      }
+    }
+
+    function persistCurrent() {
+      const updatedInList = syncCurrentIntoProjects(false);
+      hasUnsavedBackup = true;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+        return false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify(project));
+        if (updatedInList) {
+          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+        }
+        updateStorageStatusUI(true);
+        return true;
+      } catch (e) {
+        console.error('Nepavyko išsaugoti dabartinio projekto:', e);
+        storageAvailable = false;
+        updateStorageStatusUI(false);
+        return false;
+      }
+    }
+
+    function persistCatalog() {
+      hasUnsavedBackup = true;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+        return false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+        updateStorageStatusUI(true);
+        return true;
+      } catch (e) {
+        console.error('Nepavyko išsaugoti kainyno:', e);
+        storageAvailable = false;
+        updateStorageStatusUI(false);
+        return false;
+      }
+    }
+
+    function persistProjects() {
+      hasUnsavedBackup = true;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+        return false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+        updateStorageStatusUI(true);
+        return true;
+      } catch (e) {
+        console.error('Nepavyko išsaugoti projektų:', e);
+        storageAvailable = false;
+        updateStorageStatusUI(false);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 3. FORMATAVIMAS IR SKAIČIAVIMAI
+    // =========================================================================
+    function round2(num) {
+      return Math.round(((num || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function fmtEur(num) {
+      const val = isNaN(num) ? 0 : num;
+      return val.toLocaleString('lt-LT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function fmtNum(num, dec = 2) {
+      const val = isNaN(num) ? 0 : num;
+      return val.toLocaleString('lt-LT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function calculateTotals(proj = project) {
+      const wasteMult = 1 + ((parseFloat(proj.boardWastePercent) || 0) / 100);
+
+      // 1. Plokštės ir briaunos (kiekviena eilutė apvalinama iki centų)
+      let boardsOnlyCost = 0;
+      proj.boards.forEach(b => {
+        const qty = parseFloat(b.qty) || 0;
+        const price = parseFloat(b.pricePerUnit) || 0;
+        const rawLine = b.unitType === 'm2' ? (qty * wasteMult * price) : (qty * price);
+        boardsOnlyCost = round2(boardsOnlyCost + round2(rawLine));
+      });
+
+      // Apdirbimo paslaugos (kiekviena eilutė apvalinama iki centų)
+      let servicesCost = 0;
+      proj.services.forEach(s => {
+        const rawLine = (parseFloat(s.qty) || 0) * (parseFloat(s.price) || 0);
+        servicesCost = round2(servicesCost + round2(rawLine));
+      });
+
+      const totalBoardsAndServices = round2(boardsOnlyCost + servicesCost);
+
+      // 2. Furnitūra
+      let hardwareBaseCost = 0;
+      proj.hardware.forEach(h => {
+        hardwareBaseCost = round2(hardwareBaseCost + round2((parseFloat(h.qty) || 0) * (parseFloat(h.price) || 0)));
+      });
+
+      // Smulki furnitūra
+      let smallHwCost = 0;
+      if (proj.smallHardware.mode === 'percent') {
+        smallHwCost = round2((boardsOnlyCost + hardwareBaseCost) * ((parseFloat(proj.smallHardware.value) || 0) / 100));
+      } else {
+        smallHwCost = round2(parseFloat(proj.smallHardware.value) || 0);
+      }
+
+      const totalHardware = round2(hardwareBaseCost + smallHwCost);
+
+      // 3. Nestandartinės dalys
+      let totalCustom = 0;
+      if (proj.enableCustomParts) {
+        proj.customParts.forEach(cp => {
+          totalCustom = round2(totalCustom + round2((parseFloat(cp.qty) || 0) * (parseFloat(cp.price) || 0)));
+        });
+      }
+
+      // 4. Darbai ir logistika
+      const materialsBaseForLabor = round2(totalBoardsAndServices + totalHardware + totalCustom);
+      let laborOnlyCost = 0;
+      proj.labor.forEach(l => {
+        const q = parseFloat(l.qty) || 0;
+        const r = parseFloat(l.rate) || 0;
+        if (l.mode === 'hours') laborOnlyCost = round2(laborOnlyCost + round2(q * r));
+        else if (l.mode === 'fixed') laborOnlyCost = round2(laborOnlyCost + round2(r));
+        else if (l.mode === 'percent') laborOnlyCost = round2(laborOnlyCost + round2(materialsBaseForLabor * (r / 100)));
+      });
+
+      let transportCost = 0;
+      if (proj.transport.mode === 'km') {
+        transportCost = round2((parseFloat(proj.transport.qty) || 0) * (parseFloat(proj.transport.rate) || 0));
+      } else {
+        transportCost = round2(parseFloat(proj.transport.rate) || 0);
+      }
+
+      const totalLaborAndLogistics = round2(laborOnlyCost + transportCost);
+
+      // Bendra savikaina
+      const totalCost = round2(totalBoardsAndServices + totalHardware + totalCustom + totalLaborAndLogistics);
+
+      // Antkainis
+      let markupEur = 0;
+      if (proj.pricing.markupMode === 'percent') {
+        markupEur = round2(totalCost * ((parseFloat(proj.pricing.markupValue) || 0) / 100));
+      } else {
+        markupEur = round2(parseFloat(proj.pricing.markupValue) || 0);
+      }
+
+      const subtotalBeforeDiscount = round2(totalCost + markupEur);
+
+      // Nuolaida klientui
+      let discountEur = 0;
+      if (proj.pricing.discountMode === 'percent') {
+        discountEur = round2(subtotalBeforeDiscount * ((parseFloat(proj.pricing.discountValue) || 0) / 100));
+      } else {
+        discountEur = round2(parseFloat(proj.pricing.discountValue) || 0);
+      }
+
+      const clientNet = round2(Math.max(0, subtotalBeforeDiscount - discountEur));
+      const vatAmount = proj.applyVat ? round2(clientNet * 0.21) : 0;
+      const clientFinal = round2(clientNet + vatAmount);
+
+      const netProfit = round2(clientNet - totalCost);
+      const marginPercent = clientNet > 0 ? (netProfit / clientNet) * 100 : 0;
+
+      // Koeficientas proporcingam kainų paskirstymui kliento pasiūlyme (be nuolaidos)
+      const clientDistMult = totalCost > 0 ? (subtotalBeforeDiscount / totalCost) : 1;
+
+      return {
+        boardsOnlyCost,
+        servicesCost,
+        totalBoardsAndServices,
+        hardwareBaseCost,
+        smallHwCost,
+        totalHardware,
+        totalCustom,
+        laborOnlyCost,
+        transportCost,
+        totalLaborAndLogistics,
+        totalCost,
+        markupEur,
+        subtotalBeforeDiscount,
+        discountEur,
+        clientNet,
+        vatAmount,
+        clientFinal,
+        netProfit,
+        marginPercent,
+        clientDistMult
+      };
+    }
+
+    // =========================================================================
+    // 4. NAVIGACIJA IR VAIZDŲ PERJUNGIMAS
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      // Desktop nav styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:text-slate-900');
+      });
+      const activeDesk = document.getElementById('nav-desktop-' + tabName);
+      if (activeDesk) {
+        activeDesk.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        activeDesk.classList.remove('text-slate-600', 'hover:text-slate-900');
+      }
+
+      // Mobile nav styling
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        btn.classList.remove('text-blue-600', 'bg-blue-50');
+        btn.classList.add('text-slate-500');
+      });
+      const activeMob = document.getElementById('nav-mobile-' + tabName);
+      if (activeMob) {
+        activeMob.classList.add('text-blue-600', 'bg-blue-50');
+        activeMob.classList.remove('text-slate-500');
+      }
+
+      if (tabName === 'kainynas') {
+        renderCatalogTable();
+        renderServiceTemplatesTable();
+      }
+      if (tabName === 'projektai') renderProjectsGrid();
+      if (tabName === 'kalkuliatorius') calculateCabinet();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setEstimateView(view) {
+      currentEstimateView = view;
+      const manView = document.getElementById('estimate-view-man');
+      const clientView = document.getElementById('estimate-view-klientui');
+      const btnMan = document.getElementById('view-btn-man');
+      const btnClient = document.getElementById('view-btn-klientui');
+
+      if (view === 'man') {
+        manView.classList.remove('hidden');
+        clientView.classList.add('hidden');
+        btnMan.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
+        btnClient.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+      } else {
+        manView.classList.add('hidden');
+        clientView.classList.remove('hidden');
+        btnClient.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
+        btnMan.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+        renderClientProposal();
+      }
+    }
+
+    function switchCatalogSubtab(subtab) {
+      currentCatalogSubtab = subtab;
+      const panelMat = document.getElementById('catalog-panel-materials');
+      const panelSrv = document.getElementById('catalog-panel-services');
+      const btnMat = document.getElementById('cat-subtab-materials');
+      const btnSrv = document.getElementById('cat-subtab-services');
+      const addMatBtn = document.getElementById('btn-add-material-item');
+      const addSrvBtn = document.getElementById('btn-add-service-template');
+
+      if (subtab === 'materials') {
+        panelMat.classList.remove('hidden');
+        panelSrv.classList.add('hidden');
+        btnMat.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+        btnSrv.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2';
+        addMatBtn.classList.remove('hidden');
+        addSrvBtn.classList.add('hidden');
+        renderCatalogTable();
+      } else {
+        panelMat.classList.add('hidden');
+        panelSrv.classList.remove('hidden');
+        btnSrv.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2';
+        btnMat.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        addMatBtn.classList.add('hidden');
+        addSrvBtn.classList.remove('hidden');
+        renderServiceTemplatesTable();
+      }
+    }
+
+    // =========================================================================
+    // 5. PAGALBINĖS FUNKCIJOS IR PRANEŠIMAI
+    // =========================================================================
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 6. PROJEKTO LAUKŲ ATNAUJINIMAS IR SĄRAŠŲ ATVAIZDAVIMAS
+    // =========================================================================
+    function populateProjectInputs() {
+      document.getElementById('proj-title').value = project.title || '';
+      document.getElementById('proj-client').value = project.clientName || '';
+      document.getElementById('proj-contact').value = project.clientContact || '';
+      document.getElementById('proj-date').value = project.date || getTodayDate();
+      document.getElementById('proj-leadtime').value = project.leadTime || '';
+      document.getElementById('proj-advance').value = project.advanceTerms || '';
+      document.getElementById('proj-notes').value = project.notes || '';
+      document.getElementById('toggle-pvm').checked = !!project.applyVat;
+      document.getElementById('boards-waste').value = project.boardWastePercent ?? 0;
+
+      document.getElementById('small-hw-mode').value = project.smallHardware?.mode || 'percent';
+      document.getElementById('small-hw-value').value = project.smallHardware?.value ?? 0;
+
+      document.getElementById('toggle-custom-parts').checked = !!project.enableCustomParts;
+      document.getElementById('custom-parts-body').classList.toggle('hidden', !project.enableCustomParts);
+
+      document.getElementById('transport-mode').value = project.transport?.mode || 'fixed';
+      document.getElementById('pricing-markup-mode').value = project.pricing?.markupMode || 'percent';
+      document.getElementById('pricing-markup-value').value = project.pricing?.markupValue ?? 0;
+      document.getElementById('pricing-discount-mode').value = project.pricing?.discountMode || 'percent';
+      document.getElementById('pricing-discount-value').value = project.pricing?.discountValue ?? 0;
+
+      renderAllLists();
+      updateSummaryUI();
+    }
+
+    function updateProjectField(field, value) {
+      project[field] = value;
+      if (field === 'enableCustomParts') {
+        document.getElementById('custom-parts-body').classList.toggle('hidden', !value);
+      }
+      if (field === 'boardWastePercent') {
+        renderBoardsList();
+      }
+      persistCurrent();
+      updateSummaryUI();
+    }
+
+    function updateSmallHw(field, value) {
+      project.smallHardware[field] = value;
+      persistCurrent();
+      updateSummaryUI();
+    }
+
+    function updateTransport(field, value) {
+      project.transport[field] = value;
+      if (field === 'mode') {
+        if (value === 'km' && (!project.transport.qty || project.transport.qty === 1)) {
+          project.transport.qty = 20;
+          project.transport.rate = 0.80;
+        }
+        renderTransportInputs();
+      }
+      persistCurrent();
+      updateSummaryUI();
+    }
+
+    function updatePricing(field, value) {
+      project.pricing[field] = value;
+      persistCurrent();
+      updateSummaryUI();
+    }
+
+    function setQuickMarkup(val) {
+      project.pricing.markupMode = 'percent';
+      project.pricing.markupValue = val;
+      document.getElementById('pricing-markup-mode').value = 'percent';
+      document.getElementById('pricing-markup-value').value = val;
+      persistCurrent();
+      updateSummaryUI();
+    }
+
+    function renderAllLists() {
+      renderBoardsList();
+      renderServicesList();
+      renderHardwareList();
+      renderCustomPartsList();
+      renderLaborList();
+      renderTransportInputs();
+    }
+
+    // --- PLOKŠTĖS ---
+    function renderBoardsList() {
+      const container = document.getElementById('boards-list');
+      const wasteMult = 1 + ((parseFloat(project.boardWastePercent) || 0) / 100);
+      if (project.boards.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 italic py-2">Plokščių dar nepridėta. Pasirinkite iš kainyno arba pridėkite tuščią eilutę.</div>`;
+        return;
+      }
+
+      container.innerHTML = project.boards.map((b, idx) => {
+        const qty = parseFloat(b.qty) || 0;
+        const price = parseFloat(b.pricePerUnit) || 0;
+        const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
+        const effInfo = b.unitType === 'm2' && project.boardWastePercent > 0
+          ? `Su +${project.boardWastePercent}%: ${fmtNum(qty * wasteMult, 2)} m²`
+          : b.unitType === 'sheets'
+            ? `~${fmtNum(qty * (parseFloat(b.sheetArea) || 5.8), 2)} m²`
+            : '';
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+            <div class="flex items-start gap-2">
+              <input type="text" value="${escHtml(b.name)}" oninput="updateBoard(${idx}, 'name', this.value)" placeholder="Plokštės / briaunos pavadinimas" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium outline-none focus:border-blue-500" />
+              <button onclick="removeBoard(${idx})" title="Pašalinti" class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
+              <div class="sm:col-span-3">
+                <select onchange="updateBoard(${idx}, 'unitType', this.value)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none">
+                  <option value="sheets" ${b.unitType === 'sheets' ? 'selected' : ''}>Lapais</option>
+                  <option value="m2" ${b.unitType === 'm2' ? 'selected' : ''}>m²</option>
+                  <option value="m" ${b.unitType === 'm' ? 'selected' : ''}>Metrais (m)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <input type="number" step="0.01" min="0" value="${b.qty}" oninput="updateBoard(${idx}, 'qty', parseFloat(this.value) || 0)" placeholder="Kiekis" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <div class="relative">
+                  <input type="number" step="0.01" min="0" value="${b.pricePerUnit}" oninput="updateBoard(${idx}, 'pricePerUnit', parseFloat(this.value) || 0)" placeholder="Kaina €" class="w-full pl-2.5 pr-6 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+                  <span class="absolute right-2 top-2 text-xs text-slate-400">€</span>
+                </div>
+              </div>
+              <div class="sm:col-span-3 text-right">
+                <div id="board-line-total-${idx}" class="text-sm font-bold text-slate-900">${fmtEur(lineTotal)}</div>
+                ${effInfo ? `<div class="text-[11px] text-slate-500">${effInfo}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addBoardRow(prefill = null) {
+      project.boards.push(prefill || {
+        id: 'b_' + Date.now(),
+        name: '',
+        unitType: 'm2',
+        qty: 1,
+        sheetArea: 5.8,
+        pricePerUnit: 0
+      });
+      persistCurrent();
+      renderBoardsList();
+      updateSummaryUI();
+    }
+
+    function updateBoard(idx, field, value) {
+      project.boards[idx][field] = value;
+      persistCurrent();
+      if (field === 'unitType') {
+        renderBoardsList();
+      } else {
+        const b = project.boards[idx];
+        const wasteMult = 1 + ((parseFloat(project.boardWastePercent) || 0) / 100);
+        const lineTotal = round2(b.unitType === 'm2' ? (parseFloat(b.qty) || 0) * wasteMult * (parseFloat(b.pricePerUnit) || 0) : (parseFloat(b.qty) || 0) * (parseFloat(b.pricePerUnit) || 0));
+        const el = document.getElementById('board-line-total-' + idx);
+        if (el) el.textContent = fmtEur(lineTotal);
+      }
+      updateSummaryUI();
+    }
+
+    function removeBoard(idx) {
+      project.boards.splice(idx, 1);
+      persistCurrent();
+      renderBoardsList();
+      updateSummaryUI();
+    }
+
+    // --- APDIRBIMO PASLAUGOS ---
+    function renderServicesList() {
+      const container = document.getElementById('services-list');
+      if (project.services.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 italic py-1">Apdirbimo paslaugų nepridėta.</div>`;
+        return;
+      }
+
+      container.innerHTML = project.services.map((s, idx) => {
+        const lineTotal = round2((parseFloat(s.qty) || 0) * (parseFloat(s.price) || 0));
+        return `
+          <div class="grid grid-cols-12 gap-2 items-center bg-slate-50/70 p-2.5 rounded-xl border border-slate-200">
+            <div class="col-span-12 sm:col-span-5">
+              <input type="text" value="${escHtml(s.name)}" oninput="updateService(${idx}, 'name', this.value)" placeholder="Paslauga (pvz., pjovimas, laminavimas)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-blue-500" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="0.01" min="0" value="${s.qty}" oninput="updateService(${idx}, 'qty', parseFloat(this.value) || 0)" placeholder="Kiekis" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="0.01" min="0" value="${s.price}" oninput="updateService(${idx}, 'price', parseFloat(this.value) || 0)" placeholder="€/vnt." class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-3 flex items-center justify-end gap-1">
+              <span id="srv-line-total-${idx}" class="text-sm font-bold text-slate-900 mr-1">${fmtEur(lineTotal)}</span>
+              <button onclick="saveServiceAsTemplate(${idx})" title="Išsaugoti kaip ruošinį kainyne" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </button>
+              <button onclick="removeService(${idx})" title="Pašalinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addServiceRow(prefill = null) {
+      project.services.push(prefill || {
+        id: 's_' + Date.now(),
+        name: '',
+        unit: 'vnt.',
+        qty: 1,
+        price: 0
+      });
+      persistCurrent();
+      renderServicesList();
+      updateSummaryUI();
+    }
+
+    function updateService(idx, field, value) {
+      project.services[idx][field] = value;
+      persistCurrent();
+      const s = project.services[idx];
+      const el = document.getElementById('srv-line-total-' + idx);
+      if (el) el.textContent = fmtEur(round2((parseFloat(s.qty) || 0) * (parseFloat(s.price) || 0)));
+      updateSummaryUI();
+    }
+
+    function removeService(idx) {
+      project.services.splice(idx, 1);
+      persistCurrent();
+      renderServicesList();
+      updateSummaryUI();
+    }
+
+    function saveServiceAsTemplate(idx) {
+      const s = project.services[idx];
+      if (!s || !s.name.trim()) {
+        showToast('Įveskite paslaugos pavadinimą prieš išsaugant ruošinį.', 'error');
+        return;
+      }
+      const existing = catalog.find(c => c.category === 'service' && c.name.toLowerCase() === s.name.trim().toLowerCase());
+      if (existing) {
+        existing.price = parseFloat(s.price) || 0;
+        existing.unit = s.unit || 'vnt.';
+        showToast('Ruošinys kainyne atnaujintas!');
+      } else {
+        catalog.unshift({
+          id: 'cs_' + Date.now(),
+          name: s.name.trim(),
+          category: 'service',
+          supplier: 'Kita',
+          unit: s.unit || 'vnt.',
+          price: parseFloat(s.price) || 0
+        });
+        showToast('Paslauga išsaugota į „Mano kainynas“ → „Apdirbimo paslaugos“!');
+      }
+      persistCatalog();
+      updateServiceTemplatesCount();
+    }
+
+    // --- FURNITŪRA ---
+    function renderHardwareList() {
+      const container = document.getElementById('hardware-list');
+      if (project.hardware.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 italic py-2">Furnitūros dar nepridėta. Pasirinkite iš kainyno arba pridėkite tuščią eilutę.</div>`;
+        return;
+      }
+
+      container.innerHTML = project.hardware.map((h, idx) => {
+        const lineTotal = round2((parseFloat(h.qty) || 0) * (parseFloat(h.price) || 0));
+        return `
+          <div class="grid grid-cols-12 gap-2 items-center bg-slate-50/70 p-2.5 rounded-xl border border-slate-200">
+            <div class="col-span-12 sm:col-span-6">
+              <input type="text" value="${escHtml(h.name)}" oninput="updateHardware(${idx}, 'name', this.value)" placeholder="Furnitūros pavadinimas" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-blue-500" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="1" min="0" value="${h.qty}" oninput="updateHardware(${idx}, 'qty', parseFloat(this.value) || 0)" placeholder="Kiekis" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="0.01" min="0" value="${h.price}" oninput="updateHardware(${idx}, 'price', parseFloat(this.value) || 0)" placeholder="Kaina €" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-2 flex items-center justify-end gap-1">
+              <span id="hw-line-total-${idx}" class="text-sm font-bold text-slate-900">${fmtEur(lineTotal)}</span>
+              <button onclick="removeHardware(${idx})" title="Pašalinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addHardwareRow(prefill = null) {
+      project.hardware.push(prefill || {
+        id: 'h_' + Date.now(),
+        name: '',
+        qty: 1,
+        price: 0
+      });
+      persistCurrent();
+      renderHardwareList();
+      updateSummaryUI();
+    }
+
+    function updateHardware(idx, field, value) {
+      project.hardware[idx][field] = value;
+      persistCurrent();
+      const h = project.hardware[idx];
+      const el = document.getElementById('hw-line-total-' + idx);
+      if (el) el.textContent = fmtEur(round2((parseFloat(h.qty) || 0) * (parseFloat(h.price) || 0)));
+      updateSummaryUI();
+    }
+
+    function removeHardware(idx) {
+      project.hardware.splice(idx, 1);
+      persistCurrent();
+      renderHardwareList();
+      updateSummaryUI();
+    }
+
+    // --- NESTANDARTINĖS DALYS ---
+    function renderCustomPartsList() {
+      const container = document.getElementById('custom-parts-list');
+      if (!project.customParts || project.customParts.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 italic py-1">Nestandartinių dalių nepridėta.</div>`;
+        return;
+      }
+
+      container.innerHTML = project.customParts.map((cp, idx) => {
+        const lineTotal = round2((parseFloat(cp.qty) || 0) * (parseFloat(cp.price) || 0));
+        return `
+          <div class="grid grid-cols-12 gap-2 items-center bg-slate-50/70 p-2.5 rounded-xl border border-slate-200">
+            <div class="col-span-12 sm:col-span-6">
+              <input type="text" value="${escHtml(cp.name)}" oninput="updateCustomPart(${idx}, 'name', this.value)" placeholder="Metalo rėmas, stiklas, akmuo..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-blue-500" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="1" min="0" value="${cp.qty}" oninput="updateCustomPart(${idx}, 'qty', parseFloat(this.value) || 0)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <input type="number" step="0.01" min="0" value="${cp.price}" oninput="updateCustomPart(${idx}, 'price', parseFloat(this.value) || 0)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+            </div>
+            <div class="col-span-4 sm:col-span-2 flex items-center justify-end gap-1">
+              <span id="cp-line-total-${idx}" class="text-sm font-bold text-slate-900">${fmtEur(lineTotal)}</span>
+              <button onclick="removeCustomPart(${idx})" title="Pašalinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCustomPartRow() {
+      project.customParts.push({ id: 'cp_' + Date.now(), name: '', qty: 1, price: 0 });
+      persistCurrent();
+      renderCustomPartsList();
+      updateSummaryUI();
+    }
+
+    function updateCustomPart(idx, field, value) {
+      project.customParts[idx][field] = value;
+      persistCurrent();
+      const cp = project.customParts[idx];
+      const el = document.getElementById('cp-line-total-' + idx);
+      if (el) el.textContent = fmtEur(round2((parseFloat(cp.qty) || 0) * (parseFloat(cp.price) || 0)));
+      updateSummaryUI();
+    }
+
+    function removeCustomPart(idx) {
+      project.customParts.splice(idx, 1);
+      persistCurrent();
+      renderCustomPartsList();
+      updateSummaryUI();
+    }
+
+    // --- DARBAI IR TRANSPORTAS ---
+    function renderLaborList() {
+      const container = document.getElementById('labor-list');
+      const totals = calculateTotals();
+      const matBase = round2(totals.totalBoardsAndServices + totals.totalHardware + totals.totalCustom);
+
+      container.innerHTML = project.labor.map((l, idx) => {
+        let lineTotal = 0;
+        if (l.mode === 'hours') lineTotal = round2((parseFloat(l.qty) || 0) * (parseFloat(l.rate) || 0));
+        else if (l.mode === 'fixed') lineTotal = round2(parseFloat(l.rate) || 0);
+        else if (l.mode === 'percent') lineTotal = round2(matBase * ((parseFloat(l.rate) || 0) / 100));
+
+        const inputsHtml = l.mode === 'hours'
+          ? `
+            <div class="flex items-center gap-1.5">
+              <input type="number" step="0.5" min="0" value="${l.qty}" oninput="updateLabor(${idx}, 'qty', parseFloat(this.value) || 0)" class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+              <span class="text-xs text-slate-500">val. ×</span>
+              <input type="number" step="1" min="0" value="${l.rate}" oninput="updateLabor(${idx}, 'rate', parseFloat(this.value) || 0)" class="w-20 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+              <span class="text-xs text-slate-500">€</span>
+            </div>
+          `
+          : `
+            <div class="flex items-center gap-1.5">
+              <input type="number" step="1" min="0" value="${l.rate}" oninput="updateLabor(${idx}, 'rate', parseFloat(this.value) || 0)" class="w-24 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+              <span class="text-xs text-slate-500">${l.mode === 'percent' ? '% nuo medž.' : '€'}</span>
+            </div>
+          `;
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/70 p-3 rounded-xl border border-slate-200">
+            <div class="font-semibold text-sm text-slate-800 sm:min-w-[180px]">${escHtml(l.name)}</div>
+            <div class="flex flex-wrap items-center gap-2 flex-1 sm:justify-end">
+              <select onchange="updateLabor(${idx}, 'mode', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none">
+                <option value="hours" ${l.mode === 'hours' ? 'selected' : ''}>Valandos × €</option>
+                <option value="fixed" ${l.mode === 'fixed' ? 'selected' : ''}>Fiksuota €</option>
+                <option value="percent" ${l.mode === 'percent' ? 'selected' : ''}>% nuo medž.</option>
+              </select>
+              ${inputsHtml}
+              <div id="labor-line-total-${idx}" class="text-sm font-bold text-slate-900 min-w-[75px] text-right">${fmtEur(lineTotal)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateLabor(idx, field, value) {
+      project.labor[idx][field] = value;
+      persistCurrent();
+      if (field === 'mode') {
+        renderLaborList();
+      }
+      updateSummaryUI();
+    }
+
+    function renderTransportInputs() {
+      const container = document.getElementById('transport-inputs');
+      if (project.transport.mode === 'km') {
+        container.innerHTML = `
+          <input type="number" step="1" min="0" value="${project.transport.qty}" oninput="updateTransport('qty', parseFloat(this.value) || 0)" class="w-20 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+          <span class="text-xs text-slate-500">km ×</span>
+          <input type="number" step="0.05" min="0" value="${project.transport.rate}" oninput="updateTransport('rate', parseFloat(this.value) || 0)" class="w-20 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+          <span class="text-xs text-slate-500">€/km</span>
+        `;
+      } else {
+        container.innerHTML = `
+          <input type="number" step="5" min="0" value="${project.transport.rate}" oninput="updateTransport('rate', parseFloat(this.value) || 0)" class="w-28 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-right outline-none" />
+          <span class="text-xs text-slate-500">€</span>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. SUVESTINĖS ATNAUJINIMAS REALIUOJU LAIKU
+    // =========================================================================
+    function updateSummaryUI() {
+      const t = calculateTotals();
+
+      document.getElementById('hardware-subtotal-badge').textContent = fmtEur(t.totalHardware);
+      document.getElementById('small-hw-calc').textContent = fmtEur(t.smallHwCost);
+      document.getElementById('labor-subtotal-badge').textContent = fmtEur(t.totalLaborAndLogistics);
+      document.getElementById('transport-total').textContent = fmtEur(t.transportCost);
+
+      // Atnaujinti darbų eilučių sumas
+      const matBase = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
+      project.labor.forEach((l, idx) => {
+        const el = document.getElementById('labor-line-total-' + idx);
+        if (!el) return;
+        let lineTotal = 0;
+        if (l.mode === 'hours') lineTotal = round2((parseFloat(l.qty) || 0) * (parseFloat(l.rate) || 0));
+        else if (l.mode === 'fixed') lineTotal = round2(parseFloat(l.rate) || 0);
+        else if (l.mode === 'percent') lineTotal = round2(matBase * ((parseFloat(l.rate) || 0) / 100));
+        el.textContent = fmtEur(lineTotal);
+      });
+
+      // Suvestinės kortelė (MAN)
+      document.getElementById('sum-client-final').textContent = fmtEur(t.clientFinal);
+      document.getElementById('sum-vat-subtitle').textContent = project.applyVat
+        ? `Su 21 % PVM (Be PVM: ${fmtEur(t.clientNet)}, PVM: ${fmtEur(t.vatAmount)})`
+        : 'Be PVM';
+
+      document.getElementById('sum-cat-boards').textContent = fmtEur(t.totalBoardsAndServices);
+      document.getElementById('sum-cat-hardware').textContent = fmtEur(t.totalHardware);
+      document.getElementById('sum-cat-custom').textContent = fmtEur(t.totalCustom);
+      document.getElementById('sum-cat-custom-row').classList.toggle('hidden', !project.enableCustomParts);
+      document.getElementById('sum-cat-labor').textContent = fmtEur(t.totalLaborAndLogistics);
+      document.getElementById('sum-total-cost').textContent = fmtEur(t.totalCost);
+
+      document.getElementById('sum-net-profit').textContent = fmtEur(t.netProfit);
+      document.getElementById('sum-margin-badge').textContent = `Marža: ${fmtNum(t.marginPercent, 1)} %`;
+
+      // Vizuali proporcijų juosta
+      const denom = Math.max(t.clientNet, t.totalCost, 1);
+      document.getElementById('bar-boards').style.width = ((t.totalBoardsAndServices / denom) * 100).toFixed(1) + '%';
+      document.getElementById('bar-hardware').style.width = ((t.totalHardware / denom) * 100).toFixed(1) + '%';
+      document.getElementById('bar-custom').style.width = ((t.totalCustom / denom) * 100).toFixed(1) + '%';
+      document.getElementById('bar-labor').style.width = ((t.totalLaborAndLogistics / denom) * 100).toFixed(1) + '%';
+      document.getElementById('bar-profit').style.width = (Math.max(0, t.netProfit / denom) * 100).toFixed(1) + '%';
+
+      if (currentEstimateView === 'klientui') {
+        renderClientProposal();
+      }
+    }
+
+    // =========================================================================
+    // 8. KLIENTO KOMERCINIS PASIŪLYMAS (PERŽIŪRA, PDF, KOPIJAVIMAS)
+    // =========================================================================
+    function buildClientProposalHTML() {
+      const t = calculateTotals();
+      const mult = t.clientDistMult;
+
+      const rows = [];
+      if (t.totalBoardsAndServices > 0) {
+        const desc = project.boards.map(b => b.name).filter(Boolean).slice(0, 4).join(', ');
+        rows.push({
+          title: 'Plokštinės medžiagos ir gamybinis apdirbimas',
+          desc: desc || 'LMDP / MDF / HDF plokštės, briaunos, pjovimas ir briaunavimas',
+          amount: round2(t.totalBoardsAndServices * mult)
+        });
+      }
+      if (t.totalHardware > 0) {
+        const desc = project.hardware.map(h => `${h.name} (${h.qty} vnt.)`).filter(Boolean).slice(0, 5).join(', ');
+        rows.push({
+          title: 'Baldinė furnitūra ir priedai',
+          desc: desc || 'Lankstai, stalčių sistemos, pakėlėjai ir tvirtinimo detalės',
+          amount: round2(t.totalHardware * mult)
+        });
+      }
+      if (project.enableCustomParts && t.totalCustom > 0) {
+        const desc = project.customParts.map(cp => cp.name).filter(Boolean).join(', ');
+        rows.push({
+          title: 'Nestandartinės dalys ir specialūs darbai',
+          desc: desc || 'Metalo rėmai, stiklas ar kiti nestandartiniai elementai',
+          amount: round2(t.totalCustom * mult)
+        });
+      }
+      if (t.totalLaborAndLogistics > 0) {
+        rows.push({
+          title: 'Projektavimas, gamyba, pristatymas ir montavimas',
+          desc: 'Matavimas, gamyba dirbtuvėse, transportavimas ir baldų surinkimas objekte',
+          amount: round2(t.totalLaborAndLogistics * mult)
+        });
+      }
+
+      // Apvalinimo korekcija paskutinei eilutei, kad suma tiksliai sutaptų su subtotalBeforeDiscount
+      if (rows.length > 0) {
+        const sumRows = round2(rows.reduce((acc, r) => acc + r.amount, 0));
+        const diff = round2(t.subtotalBeforeDiscount - sumRows);
+        rows[rows.length - 1].amount = round2(rows[rows.length - 1].amount + diff);
+      }
+
+      return `
+        <div class="space-y-6 text-slate-900">
+          <div class="flex flex-col sm:flex-row justify-between gap-4 border-b-2 border-slate-900 pb-5">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest text-blue-600">Komercinis pasiūlymas</div>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${escHtml(project.title || 'Baldų gamybos pasiūlymas')}</h2>
+              <div class="text-sm text-slate-500 mt-1">Data: ${escHtml(project.date || getTodayDate())}</div>
+            </div>
+            <div class="sm:text-right text-sm">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Užsakovas</div>
+              <div class="font-bold text-slate-900 text-base">${escHtml(project.clientName || '—')}</div>
+              <div class="text-slate-600">${escHtml(project.clientContact || '')}</div>
+            </div>
+          </div>
+
+          <div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-300 text-xs uppercase tracking-wider text-slate-500">
+                  <th class="py-3 pr-4">Pozicija / Aprašymas</th>
+                  <th class="py-3 text-right whitespace-nowrap">Suma</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-sm">
+                ${rows.length > 0 ? rows.map(r => `
+                  <tr>
+                    <td class="py-4 pr-4">
+                      <div class="font-bold text-slate-900">${escHtml(r.title)}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${escHtml(r.desc)}</div>
+                    </td>
+                    <td class="py-4 text-right font-bold text-slate-900 whitespace-nowrap">${fmtEur(r.amount)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="2" class="py-6 text-center text-slate-400">Sąmatoje dar nėra įvestų pozicijų.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end">
+            <div class="w-full sm:w-80 space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+              ${t.discountEur > 0 ? `
+                <div class="flex justify-between text-slate-600">
+                  <span>Suma prieš nuolaidą</span>
+                  <span>${fmtEur(t.subtotalBeforeDiscount)}</span>
+                </div>
+                <div class="flex justify-between text-emerald-700 font-semibold">
+                  <span>Nuolaida</span>
+                  <span>− ${fmtEur(t.discountEur)}</span>
+                </div>
+              ` : ''}
+              <div class="flex justify-between text-slate-700 font-medium">
+                <span>Viso be PVM</span>
+                <span>${fmtEur(t.clientNet)}</span>
+              </div>
+              ${project.applyVat ? `
+                <div class="flex justify-between text-slate-600">
+                  <span>PVM (21 %)</span>
+                  <span>${fmtEur(t.vatAmount)}</span>
+                </div>
+              ` : ''}
+              <div class="pt-2 border-t border-slate-300 flex justify-between text-lg font-extrabold text-slate-900">
+                <span>GALUTINĖ KAINA</span>
+                <span>${fmtEur(t.clientFinal)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 text-right">${project.applyVat ? 'Kaina nurodyta su 21 % PVM' : 'Kaina nurodyta be PVM'}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200 text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Gamybos terminas</div>
+              <div class="font-semibold text-slate-900 mt-1">${escHtml(project.leadTime || 'Derinama individualiai')}</div>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Apmokėjimo sąlygos</div>
+              <div class="font-semibold text-slate-900 mt-1">${escHtml(project.advanceTerms || 'Derinama individualiai')}</div>
+            </div>
+          </div>
+
+          ${project.notes ? `
+            <div class="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800">Pastabos:</span> ${escHtml(project.notes)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderClientProposal() {
+      const html = buildClientProposalHTML();
+      document.getElementById('client-proposal-preview').innerHTML = html;
+      document.getElementById('print-only-proposal').innerHTML = html;
+    }
+
+    async function exportToPDF() {
+      if (typeof html2pdf === 'undefined') {
+        showToast('PDF biblioteka dar kraunasi arba nepasiekiama. Bandomas spausdinimas...', 'info');
+        printProposal();
+        return;
+      }
+
+      const headerBtn = document.getElementById('btn-header-pdf');
+      if (headerBtn) headerBtn.disabled = true;
+      showToast('Generuojamas A4 PDF pasiūlymas...', 'info');
+
+      try {
+        // Sukuriame švarų A4 konteinerį su pasiūlymo turiniu
+        const container = document.createElement('div');
+        container.style.width = '710px';
+        container.style.padding = '16px';
+        container.style.backgroundColor = '#ffffff';
+        container.style.color = '#0f172a';
+        container.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
+        container.innerHTML = buildClientProposalHTML();
+
+        // Failo pavadinimas pagal projektą ir datą
+        const safeTitle = (project.title || 'baldu_pasiulymas')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'baldu_pasiulymas';
+        const filename = `${safeTitle}_${project.date || getTodayDate()}.pdf`;
+
+        const opt = {
+          margin: [10, 10, 10, 10],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff'
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        await html2pdf().set(opt).from(container).save();
+        showToast('PDF pasiūlymas sėkmingai atsisiųstas!');
+      } catch (err) {
+        console.error('PDF eksportavimo klaida:', err);
+        showToast('Nepavyko sugeneruoti PDF failo.', 'error');
+      } finally {
+        if (headerBtn) headerBtn.disabled = false;
+      }
+    }
+
+    function printProposal() {
+      renderClientProposal();
+      window.print();
+    }
+
+    function copyProposalText() {
+      const t = calculateTotals();
+      const lines = [
+        `KOMERCINIS PASIŪLYMAS: ${project.title || 'Baldų gamyba'}`,
+        `Data: ${project.date || getTodayDate()}`,
+        project.clientName ? `Užsakovas: ${project.clientName}` : null,
+        `----------------------------------------`,
+        `Galutinė kaina: ${fmtEur(t.clientFinal)} (${project.applyVat ? 'su 21 % PVM' : 'be PVM'})`,
+        t.discountEur > 0 ? `Pritaikyta nuolaida: ${fmtEur(t.discountEur)}` : null,
+        project.leadTime ? `Gamybos terminas: ${project.leadTime}` : null,
+        project.advanceTerms ? `Apmokėjimas: ${project.advanceTerms}` : null,
+        project.notes ? `Pastabos: ${project.notes}` : null
+      ].filter(Boolean).join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Pasiūlymas nukopijuotas į iškarpinę!');
+      } catch (e) {
+        showToast('Nepavyko nukopijuoti teksto.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 9. GREITASIS KORPUSO KALKULIATORIUS
+    // =========================================================================
+    let lastCabinetCalc = { lmdp: 0, facades: 0, hdf: 0, edge: 0, hinges: 0 };
+
+    function calculateCabinet() {
+      const w = (parseFloat(document.getElementById('calc-w').value) || 0) / 1000;
+      const h = (parseFloat(document.getElementById('calc-h').value) || 0) / 1000;
+      const d = (parseFloat(document.getElementById('calc-d').value) || 0) / 1000;
+      const t = (parseFloat(document.getElementById('calc-t').value) || 18) / 1000;
+      const shelves = parseInt(document.getElementById('calc-shelves').value) || 0;
+      const doors = parseInt(document.getElementById('calc-doors').value) || 0;
+      const incFacades = document.getElementById('calc-inc-facades').checked;
+      const incHdf = document.getElementById('calc-inc-hdf').checked;
+
+      const innerW = Math.max(0, w - 2 * t);
+      const sidesArea = 2 * h * d;
+      const topBottomArea = 2 * innerW * d;
+      const shelvesArea = shelves * innerW * Math.max(0, d - 0.02);
+      const lmdp = round2(sidesArea + topBottomArea + shelvesArea);
+
+      const facades = incFacades && doors > 0 ? round2(w * h) : 0;
+      const hdf = incHdf ? round2(w * h) : 0;
+
+      // Priekinės korpuso briaunos + lentynų priekis + durelių perimetras
+      const corpusFrontEdge = 2 * h + 2 * innerW + shelves * innerW;
+      const doorsEdge = (incFacades && doors > 0) ? (2 * h * doors + 2 * w) : 0;
+      const edge = round2(corpusFrontEdge + doorsEdge);
+
+      // Rekomenduojami lankstai pagal durelių aukštį
+      let hingesPerDoor = 2;
+      if (h > 1.0 && h <= 1.6) hingesPerDoor = 3;
+      else if (h > 1.6 && h <= 2.1) hingesPerDoor = 4;
+      else if (h > 2.1) hingesPerDoor = 5;
+      const hinges = (incFacades && doors > 0) ? doors * hingesPerDoor : 0;
+
+      lastCabinetCalc = { lmdp, facades, hdf, edge, hinges };
+
+      document.getElementById('res-lmdp').textContent = fmtNum(lmdp, 2) + ' m²';
+      document.getElementById('res-facades').textContent = fmtNum(facades, 2) + ' m²';
+      document.getElementById('res-hdf').textContent = fmtNum(hdf, 2) + ' m²';
+      document.getElementById('res-edge').textContent = fmtNum(edge, 1) + ' m';
+      document.getElementById('res-hinges').textContent = hinges + ' vnt.';
+    }
+
+    function transferCabinetToEstimate() {
+      calculateCabinet();
+      const name = document.getElementById('calc-name').value.trim() || 'Korpusas';
+      const { lmdp, facades, hdf, edge, hinges } = lastCabinetCalc;
+
+      if (lmdp > 0) {
+        project.boards.push({ id: 'b_' + Date.now() + '_1', name: `${name} — LMDP korpusas`, unitType: 'm2', qty: lmdp, sheetArea: 5.8, pricePerUnit: 16.50 });
+      }
+      if (facades > 0) {
+        project.boards.push({ id: 'b_' + Date.now() + '_2', name: `${name} — Fasadai`, unitType: 'm2', qty: facades, sheetArea: 5.8, pricePerUnit: 16.50 });
+      }
+      if (hdf > 0) {
+        project.boards.push({ id: 'b_' + Date.now() + '_3', name: `${name} — HDF galinė sienelė`, unitType: 'm2', qty: hdf, sheetArea: 5.8, pricePerUnit: 5.50 });
+      }
+      if (edge > 0) {
+        project.services.push({ id: 's_' + Date.now() + '_4', name: `${name} — Briaunavimas`, unit: 'm', qty: edge, price: 2.00 });
+      }
+      if (hinges > 0) {
+        project.hardware.push({ id: 'h_' + Date.now() + '_5', name: `${name} — Lankstai su pritraukimu`, qty: hinges, price: 5.85 });
+      }
+
+      persistCurrent();
+      renderAllLists();
+      updateSummaryUI();
+      showToast('Korpuso medžiagos pridėtos į sąmatą!');
+      switchTab('samata');
+    }
+
+    // =========================================================================
+    // 10. MANO KAINYNAS (MEDŽIAGOS + APDIRBIMO PASLAUGŲ RUOŠINIAI)
+    // =========================================================================
+    function updateServiceTemplatesCount() {
+      const count = catalog.filter(c => c.category === 'service').length;
+      const badge = document.getElementById('service-templates-count');
+      if (badge) badge.textContent = count;
+    }
+
+    function renderCatalogTable() {
+      const tbody = document.getElementById('catalog-table-body');
+      const search = (document.getElementById('cat-search').value || '').toLowerCase();
+      const catFilter = document.getElementById('cat-filter-category').value;
+      const supFilter = document.getElementById('cat-filter-supplier').value;
+
+      const items = catalog.filter(item => {
+        if (item.category === 'service') return false;
+        if (catFilter !== 'all' && item.category !== catFilter) return false;
+        if (supFilter !== 'all' && item.supplier !== supFilter) return false;
+        if (search && !item.name.toLowerCase().includes(search) && !(item.supplier || '').toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      updateServiceTemplatesCount();
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Prekių pagal pasirinktus filtrus nerasta.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3 font-medium text-slate-900">${escHtml(item.name)}</td>
+          <td class="py-3 px-3 text-xs text-slate-600">${escHtml(CATEGORY_LABELS[item.category] || item.category)}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escHtml(item.supplier)}</span></td>
+          <td class="py-3 px-3 text-slate-600">${escHtml(item.unit)}</td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" step="0.01" min="0" value="${item.price}" onchange="updateCatalogPrice('${item.id}', parseFloat(this.value) || 0)" class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-right font-bold text-slate-900 outline-none focus:border-blue-500" />
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="addCatalogItemToEstimate('${item.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">+ Į sąmatą</button>
+            <button onclick="deleteCatalogItem('${item.id}')" title="Ištrinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderServiceTemplatesTable() {
+      const tbody = document.getElementById('service-templates-table-body');
+      const search = (document.getElementById('srv-cat-search').value || '').toLowerCase();
+      const supFilter = document.getElementById('srv-cat-filter-supplier').value;
+
+      const items = catalog.filter(item => {
+        if (item.category !== 'service') return false;
+        if (supFilter !== 'all' && item.supplier !== supFilter) return false;
+        if (search && !item.name.toLowerCase().includes(search) && !(item.supplier || '').toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      updateServiceTemplatesCount();
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Apdirbimo paslaugų ruošinių nerasta.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3 font-medium text-slate-900">${escHtml(item.name)}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escHtml(item.supplier)}</span></td>
+          <td class="py-3 px-3 text-slate-600">${escHtml(item.unit)}</td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" step="0.01" min="0" value="${item.price}" onchange="updateCatalogPrice('${item.id}', parseFloat(this.value) || 0)" class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-right font-bold text-slate-900 outline-none focus:border-blue-500" />
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="addCatalogItemToEstimate('${item.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">+ Į sąmatą</button>
+            <button onclick="deleteCatalogItem('${item.id}')" title="Ištrinti" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateCatalogPrice(id, newPrice) {
+      const item = catalog.find(c => c.id === id);
+      if (!item) return;
+      item.price = newPrice;
+      persistCatalog();
+      showToast('Kaina kainyne atnaujinta!', 'info');
+    }
+
+    function deleteCatalogItem(id) {
+      catalog = catalog.filter(c => c.id !== id);
+      persistCatalog();
+      renderCatalogTable();
+      renderServiceTemplatesTable();
+      showToast('Įrašas pašalintas iš kainyno.', 'info');
+    }
+
+    function addCatalogItemToEstimate(id) {
+      const item = catalog.find(c => c.id === id);
+      if (!item) return;
+
+      if (item.category === 'board') {
+        const unitType = item.unit === 'lapas' ? 'sheets' : item.unit === 'm' ? 'm' : 'm2';
+        addBoardRow({
+          id: 'b_' + Date.now(),
+          name: item.name,
+          unitType,
+          qty: 1,
+          sheetArea: 5.8,
+          pricePerUnit: item.price
+        });
+      } else if (item.category === 'service') {
+        addServiceRow({
+          id: 's_' + Date.now(),
+          name: item.name,
+          unit: item.unit || 'vnt.',
+          qty: 1,
+          price: item.price
+        });
+      } else {
+        addHardwareRow({
+          id: 'h_' + Date.now(),
+          name: item.name,
+          qty: 1,
+          price: item.price
+        });
+      }
+      showToast(`„${item.name}“ pridėta į aktyvią sąmatą!`);
+    }
+
+    // --- MODALAS: PASIRINKTI IŠ KAINYNO ---
+    function openCatalogModal(type) {
+      pickerTargetType = type;
+      const titles = {
+        board: 'Pasirinkti plokštę arba briauną iš kainyno',
+        service: 'Pasirinkti apdirbimo paslaugą iš ruošinių',
+        hardware: 'Pasirinkti furnitūrą iš kainyno'
+      };
+      document.getElementById('picker-modal-title').textContent = titles[type] || 'Pasirinkti iš kainyno';
+      document.getElementById('picker-search').value = '';
+      renderCatalogPickerList();
+      document.getElementById('catalog-picker-modal').classList.remove('hidden');
+      document.getElementById('picker-search').focus();
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('catalog-picker-modal').classList.add('hidden');
+    }
+
+    function renderCatalogPickerList() {
+      const container = document.getElementById('picker-list');
+      const q = (document.getElementById('picker-search').value || '').toLowerCase();
+
+      const filtered = catalog.filter(item => {
+        if (pickerTargetType === 'board' && item.category !== 'board') return false;
+        if (pickerTargetType === 'service' && item.category !== 'service') return false;
+        if (pickerTargetType === 'hardware' && (item.category === 'board' || item.category === 'service')) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !(item.supplier || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">Nieko nerasta.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <button onclick="pickCatalogItem('${item.id}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-sm text-slate-900">${escHtml(item.name)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${escHtml(item.supplier)} · ${escHtml(item.unit)}</div>
+          </div>
+          <div class="text-sm font-bold text-blue-700 whitespace-nowrap">${fmtEur(item.price)}</div>
+        </button>
+      `).join('');
+    }
+
+    function pickCatalogItem(id) {
+      addCatalogItemToEstimate(id);
+      closeCatalogModal();
+    }
+
+    // --- MODALAS: NAUJA KAINYNO PREKĖ / PASLAUGA ---
+    function openNewCatalogItemModal(defaultCat = 'board') {
+      document.getElementById('new-cat-name').value = '';
+      document.getElementById('new-cat-category').value = defaultCat;
+      document.getElementById('new-cat-supplier').value = defaultCat === 'service' ? 'UAB Eugenitas' : 'Ulmas';
+      document.getElementById('new-cat-unit').value = defaultCat === 'service' ? 'm' : defaultCat === 'board' ? 'm²' : 'vnt.';
+      document.getElementById('new-cat-price').value = '0';
+      document.getElementById('new-catalog-modal').classList.remove('hidden');
+      document.getElementById('new-cat-name').focus();
+    }
+
+    function closeNewCatalogModal() {
+      document.getElementById('new-catalog-modal').classList.add('hidden');
+    }
+
+    function saveNewCatalogItem() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      const category = document.getElementById('new-cat-category').value;
+      const supplier = document.getElementById('new-cat-supplier').value;
+      const unit = document.getElementById('new-cat-unit').value.trim() || 'vnt.';
+      const price = parseFloat(document.getElementById('new-cat-price').value) || 0;
+
+      if (!name) {
+        showToast('Įveskite pavadinimą.', 'error');
+        return;
+      }
+
+      catalog.unshift({
+        id: 'c_' + Date.now(),
+        name,
+        category,
+        supplier,
+        unit,
+        price
+      });
+      persistCatalog();
+      renderCatalogTable();
+      renderServiceTemplatesTable();
+      closeNewCatalogModal();
+      showToast('Naujas įrašas išsaugotas kainyne!');
+    }
+
+    // =========================================================================
+    // 11. PROJEKTŲ ISTORIJA
+    // =========================================================================
+    function saveCurrentProject() {
+      const idx = projects.findIndex(p => p.id === project.id);
+      const copy = JSON.parse(JSON.stringify(project));
+      if (idx >= 0) {
+        projects[idx] = copy;
+      } else {
+        projects.unshift(copy);
+      }
+      persistProjects();
+      persistCurrent();
+      showToast('Projektas išsaugotas projektų sąraše!');
+      if (currentTab === 'projektai') renderProjectsGrid();
+    }
+
+    function createNewBlankProject() {
+      project = createBlankProject();
+      persistCurrent();
+      populateProjectInputs();
+      showToast('Sukurtas naujas tuščias projektas.');
+      switchTab('samata');
+    }
+
+    function renderProjectsGrid() {
+      const grid = document.getElementById('projects-grid');
+      if (projects.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400">Išsaugotų projektų dar nėra.</div>`;
+        return;
+      }
+
+      grid.innerHTML = projects.map(p => {
+        const t = calculateTotals(p);
+        const isCurrent = p.id === project.id;
+        return `
+          <div class="p-4 rounded-2xl border ${isCurrent ? 'border-blue-400 bg-blue-50/30 ring-2 ring-blue-100' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-4 shadow-sm">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-slate-900 leading-snug">${escHtml(p.title || 'Be pavadinimo')}</h3>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold shrink-0">Aktyvus</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${escHtml(p.clientName || 'Nenurodytas klientas')} · ${escHtml(p.date || '')}</div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs">
+                <span class="text-slate-500">Savikaina: <strong class="text-slate-700">${fmtEur(t.totalCost)}</strong></span>
+                <span class="text-slate-500">Klientui: <strong class="text-slate-900">${fmtEur(t.clientFinal)}</strong></span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="loadProjectById('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Atidaryti</button>
+              <button onclick="duplicateProjectById('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Dubliuoti</button>
+              <button onclick="deleteProjectById('${p.id}')" title="Ištrinti" class="py-2 px-2.5 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadProjectById(id) {
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      project = JSON.parse(JSON.stringify(found));
+      persistCurrent();
+      populateProjectInputs();
+      showToast(`Įkeltas projektas „${project.title}“`);
+      switchTab('samata');
+    }
+
+    function duplicateProjectById(id) {
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      const dup = JSON.parse(JSON.stringify(found));
+      dup.id = 'proj_' + Date.now();
+      dup.title = (dup.title || 'Projektas') + ' (kopija)';
+      dup.date = getTodayDate();
+      projects.unshift(dup);
+      persistProjects();
+      renderProjectsGrid();
+      showToast('Projektas dubliuotas!');
+    }
+
+    function deleteProjectById(id) {
+      projects = projects.filter(p => p.id !== id);
+      persistProjects();
+      renderProjectsGrid();
+      showToast('Projektas pašalintas.', 'info');
+    }
+
+    // =========================================================================
+    // 12. PALEIDIMAS (INIT)
+    // =========================================================================
+    // 11. PROJEKTŲ ISTORIJA IR ATSARGINĖ KOPIJA (.JSON / KODAS)
+    // =========================================================================
+    function saveCurrentProject() {
+      if (!project.title || !project.title.trim()) {
+        project.title = `Projektas #${projects.length + 1}`;
+        const titleInput = document.getElementById('proj-title');
+        if (titleInput) titleInput.value = project.title;
+      }
+
+      const existed = isCurrentProjectSaved();
+      syncCurrentIntoProjects(true);
+      const savedProjOk = persistProjects();
+      const savedCurrOk = persistCurrent();
+      updateProjectsCountBadges();
+
+      if (savedProjOk && savedCurrOk) {
+        const msg = existed
+          ? `Projektas „${project.title}“ atnaujintas!`
+          : `Naujas projektas „${project.title}“ išsaugotas!`;
+        if (isEmbeddedContext) {
+          showToast(msg + ' Kad „Google Sites“ neprarastų, atsisiųskite kopiją (.json)!', 'info');
+        } else {
+          showToast(msg);
+        }
+      } else {
+        showToast('Naršyklė blokuoja saugojimą — atidarau atsarginės kopijos langą.', 'error');
+        openBackupModal();
+      }
+      if (currentTab === 'projektai') renderProjectsGrid();
+    }
+
+    function saveAsNewProject() {
+      const newCopy = normalizeProject(JSON.parse(JSON.stringify(project)));
+      newCopy.id = generateProjectId();
+      if (!newCopy.title || !newCopy.title.trim()) {
+        newCopy.title = `Projektas #${projects.length + 1}`;
+      } else if (isCurrentProjectSaved()) {
+        newCopy.title = `${newCopy.title.trim()} (naujas)`;
+      }
+      newCopy.date = newCopy.date || getTodayDate();
+
+      project = newCopy;
+      projects.unshift(JSON.parse(JSON.stringify(project)));
+      const savedProjOk = persistProjects();
+      const savedCurrOk = persistCurrent();
+      populateProjectInputs();
+      updateProjectsCountBadges();
+
+      if (savedProjOk && savedCurrOk) {
+        const msg = `Išsaugotas naujas projektas „${project.title}“!`;
+        if (isEmbeddedContext) {
+          showToast(msg + ' Kad „Google Sites“ neprarastų, atsisiųskite kopiją (.json)!', 'info');
+        } else {
+          showToast(msg);
+        }
+      } else {
+        showToast('Naršyklė blokuoja saugojimą — atidarau atsarginės kopijos langą.', 'error');
+        openBackupModal();
+      }
+      if (currentTab === 'projektai') renderProjectsGrid();
+    }
+
+    function createNewBlankProject() {
+      project = createBlankProject();
+      persistCurrent();
+      populateProjectInputs();
+      updateProjectsCountBadges();
+      showToast('Paruoštas naujas tuščias projektas. Užpildykite ir spauskite „Išsaugoti“.', 'info');
+      switchTab('samata');
+    }
+
+    function openClearAllProjectsModal() {
+      if (projects.length === 0) return;
+      document.getElementById('confirm-clear-modal').classList.remove('hidden');
+    }
+
+    function closeClearAllProjectsModal() {
+      document.getElementById('confirm-clear-modal').classList.add('hidden');
+    }
+
+    function confirmClearAllProjects() {
+      projects = [];
+      project = createBlankProject();
+      persistProjects();
+      persistCurrent();
+      populateProjectInputs();
+      updateProjectsCountBadges();
+      renderProjectsGrid();
+      closeClearAllProjectsModal();
+      showToast('Visi projektai pašalinti.', 'info');
+    }
+
+    function renderProjectsGrid() {
+      updateProjectsCountBadges();
+      const grid = document.getElementById('projects-grid');
+      if (projects.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
+            <div class="font-bold text-slate-700 text-base">Išsaugotų projektų dar nėra</div>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Užpildykite sąmatą skiltyje „Sąmata“ ir paspauskite <strong>„Išsaugoti“</strong> — projektas atsiras čia.</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button onclick="saveCurrentProject()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
+                Išsaugoti dabartinę sąmatą
+              </button>
+              <button onclick="switchTab('samata')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                Grįžti į sąmatą
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = projects.map(p => {
+        const t = calculateTotals(p);
+        const isCurrent = p.id === project.id;
+        return `
+          <div class="p-4 rounded-2xl border ${isCurrent ? 'border-blue-400 bg-blue-50/30 ring-2 ring-blue-100' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-4 shadow-sm">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-slate-900 leading-snug">${escHtml(p.title || 'Be pavadinimo')}</h3>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold shrink-0">Aktyvus</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${escHtml(p.clientName || 'Nenurodytas klientas')} · ${escHtml(p.date || '')}</div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs">
+                <span class="text-slate-500">Savikaina: <strong class="text-slate-700">${fmtEur(t.totalCost)}</strong></span>
+                <span class="text-slate-500">Klientui: <strong class="text-slate-900">${fmtEur(t.clientFinal)}</strong></span>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="loadProjectById('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Atidaryti</button>
+              <button onclick="duplicateProjectById('${p.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Dubliuoti</button>
+              <button onclick="exportSingleProjectFile('${p.id}')" title="Atsisiųsti tik šį projektą (.json)" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">↓</button>
+              <button onclick="deleteProjectById('${p.id}')" title="Ištrinti" class="py-2 px-2.5 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadProjectById(id) {
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      project = normalizeProject(JSON.parse(JSON.stringify(found)));
+      persistCurrent();
+      populateProjectInputs();
+      showToast(`Įkeltas projektas „${project.title || 'Be pavadinimo'}“`);
+      switchTab('samata');
+    }
+
+    function duplicateProjectById(id) {
+      syncCurrentIntoProjects(false);
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      const dup = normalizeProject(JSON.parse(JSON.stringify(found)));
+      dup.id = generateProjectId();
+      dup.title = (dup.title || 'Projektas') + ' (kopija)';
+      dup.date = getTodayDate();
+      projects.unshift(dup);
+      persistProjects();
+      updateProjectsCountBadges();
+      renderProjectsGrid();
+      showToast('Projektas dubliuotas!');
+    }
+
+    function deleteProjectById(id) {
+      projects = projects.filter(p => p.id !== id);
+      persistProjects();
+      if (project && project.id === id) {
+        if (projects.length > 0) {
+          project = normalizeProject(JSON.parse(JSON.stringify(projects[0])));
+        } else {
+          project = createBlankProject();
+        }
+        persistCurrent();
+        populateProjectInputs();
+      }
+      updateProjectsCountBadges();
+      renderProjectsGrid();
+      showToast('Projektas pašalintas.', 'info');
+    }
+
+    // --- ATSARGINĖ KOPIJA (.JSON FAILAS IR TEKSTO KODAS) ---
+    function openBackupModal() {
+      syncCurrentIntoProjects();
+      updateStorageStatusUI(storageAvailable);
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function markBackupCompleted() {
+      hasUnsavedBackup = false;
+      lastBackupAt = new Date().toISOString();
+      if (storageAvailable) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LAST_BACKUP, lastBackupAt);
+        } catch (e) { /* ignoruojame */ }
+      }
+      updateStorageStatusUI(storageAvailable);
+    }
+
+    function buildBackupPayload() {
+      syncCurrentIntoProjects(false);
+      return {
+        app: 'Baldų Sąmata PRO',
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        currentProjectId: project ? project.id : null,
+        catalog,
+        projects,
+        currentProject: project
+      };
+    }
+
+    function triggerJsonDownload(filename, jsonStr) {
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportBackupFile() {
+      try {
+        const payload = buildBackupPayload();
+        const jsonStr = JSON.stringify(payload, null, 2);
+        triggerJsonDownload(`baldu_samata_kopija_${getTodayDate()}.json`, jsonStr);
+        markBackupCompleted();
+        const ta = document.getElementById('backup-code-textarea');
+        if (ta) ta.value = jsonStr;
+        showToast('Atsarginė kopija (.json) atsisiųsta!');
+      } catch (err) {
+        console.error('Klaida eksportuojant kopiją:', err);
+        showToast('Failo atsisiuntimas apribotas — nukopijuokite kodą.', 'info');
+        openBackupModal();
+        generateBackupCode();
+      }
+    }
+
+    function exportSingleProjectFile(id) {
+      syncCurrentIntoProjects(false);
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      try {
+        const safeName = (found.title || 'projektas')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'projektas';
+        const jsonStr = JSON.stringify({
+          app: 'Baldų Sąmata PRO',
+          version: 3,
+          type: 'single_project',
+          exportedAt: new Date().toISOString(),
+          project: found
+        }, null, 2);
+        triggerJsonDownload(`projektas_${safeName}_${found.date || getTodayDate()}.json`, jsonStr);
+        showToast(`Projektas „${found.title}“ atsisiųstas!`);
+      } catch (err) {
+        console.error('Klaida eksportuojant projektą:', err);
+        showToast('Nepavyko atsisiųsti failo — naudokite „Kopijos kodas“.', 'error');
+      }
+    }
+
+    function triggerBackupFileInput() {
+      const input = document.getElementById('backup-file-input');
+      if (input) input.click();
+    }
+
+    function handleBackupFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        applyBackupData(String(e.target.result || ''));
+      };
+      reader.onerror = function () {
+        showToast('Nepavyko perskaityti pasirinkto failo.', 'error');
+      };
+      reader.readAsText(file, 'utf-8');
+      event.target.value = '';
+    }
+
+    function generateBackupCode() {
+      const payload = buildBackupPayload();
+      const jsonStr = JSON.stringify(payload);
+      const ta = document.getElementById('backup-code-textarea');
+      if (!ta) return;
+      ta.value = jsonStr;
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        markBackupCompleted();
+        showToast(ok ? 'Kopijos kodas sugeneruotas ir nukopijuotas!' : 'Kodas sugeneruotas — pažymėkite ir nukopijuokite.');
+      } catch (e) {
+        showToast('Kodas sugeneruotas — nukopijuokite jį iš langelio.', 'info');
+      }
+    }
+
+    function importBackupFromText() {
+      const ta = document.getElementById('backup-code-textarea');
+      const raw = ta ? ta.value.trim() : '';
+      if (!raw) {
+        showToast('Įklijuokite anksčiau išsaugotą kopijos kodą.', 'error');
+        return;
+      }
+      applyBackupData(raw);
+    }
+
+    function applyBackupData(rawText) {
+      try {
+        const parsed = JSON.parse(String(rawText || '').trim());
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Netinkamas duomenų formatas');
+        }
+
+        // Atvejis 1: atskirai eksportuotas vienas projektas
+        if (parsed.type === 'single_project' && parsed.project) {
+          const importedProj = normalizeProject(parsed.project);
+          const existingIdx = projects.findIndex(p => p.id === importedProj.id);
+          if (existingIdx >= 0) {
+            projects[existingIdx] = JSON.parse(JSON.stringify(importedProj));
+          } else {
+            projects.unshift(JSON.parse(JSON.stringify(importedProj)));
+          }
+          project = importedProj;
+          persistProjects();
+          persistCurrent();
+          hasUnsavedBackup = false;
+          populateProjectInputs();
+          updateProjectsCountBadges();
+          renderProjectsGrid();
+          updateStorageStatusUI(storageAvailable);
+          closeBackupModal();
+          switchTab('samata');
+          showToast(`Įkeltas projektas „${project.title}“!`);
+          return;
+        }
+
+        // Atvejis 2: pilna atsarginė kopija (projektai + kainynas)
+        if (Array.isArray(parsed.projects) || Array.isArray(parsed.catalog)) {
+          if (Array.isArray(parsed.catalog)) {
+            catalog = parsed.catalog;
+          }
+          if (Array.isArray(parsed.projects)) {
+            projects = parsed.projects.map(normalizeProject);
+          }
+          if (parsed.currentProject && typeof parsed.currentProject === 'object') {
+            project = normalizeProject(parsed.currentProject);
+            syncCurrentIntoProjects(false);
+          } else if (parsed.currentProjectId) {
+            const found = projects.find(p => p.id === parsed.currentProjectId);
+            project = found ? normalizeProject(JSON.parse(JSON.stringify(found))) : (projects[0] || createBlankProject());
+          } else {
+            project = projects[0] ? normalizeProject(JSON.parse(JSON.stringify(projects[0]))) : createBlankProject();
+          }
+
+          persistCatalog();
+          persistProjects();
+          persistCurrent();
+          hasUnsavedBackup = false;
+          populateProjectInputs();
+          renderCatalogTable();
+          renderServiceTemplatesTable();
+          updateProjectsCountBadges();
+          renderProjectsGrid();
+          updateServiceTemplatesCount();
+          updateStorageStatusUI(storageAvailable);
+          closeBackupModal();
+          showToast(`Atkurti ${projects.length} proj. ir ${catalog.length} kainyno įrašai!`);
+          return;
+        }
+
+        // Atvejis 3: tiesioginis vieno projekto objektas
+        if (parsed.title !== undefined && Array.isArray(parsed.boards)) {
+          const importedProj = normalizeProject(parsed);
+          project = importedProj;
+          syncCurrentIntoProjects(true);
+          persistProjects();
+          persistCurrent();
+          hasUnsavedBackup = false;
+          populateProjectInputs();
+          updateProjectsCountBadges();
+          renderProjectsGrid();
+          updateStorageStatusUI(storageAvailable);
+          closeBackupModal();
+          switchTab('samata');
+          showToast(`Įkeltas projektas „${project.title}“!`);
+          return;
+        }
+
+        throw new Error('Neatpažinta atsarginės kopijos struktūra');
+      } catch (err) {
+        console.error('Klaida atkuriant kopiją:', err);
+        showToast('Nepavyko atkurti duomenų: patikrinkite failą arba kodą.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 12. PALEIDIMAS (INIT)
+    // =========================================================================
+    window.addEventListener('beforeunload', (e) => {
+      if ((isEmbeddedContext || !storageAvailable) && hasUnsavedBackup) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      detectStorageEnvironment();
+      loadState();
+      hasUnsavedBackup = false;
+      populateProjectInputs();
+      setEstimateView('man');
+      switchTab('samata');
+      updateServiceTemplatesCount();
+      updateProjectsCountBadges();
+      updateStorageStatusUI(storageAvailable);
+    });
+  </script>
+</body>
+</html>

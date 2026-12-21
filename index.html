@@ -47,7 +47,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Print styles: spausdinamas TIK švarus A4 komercinis pasiūlymas klientui */
+    /* Print styles: spausdinamas TIK švarus A4 komercinis pasiūlymas klientui arba vidinė ataskaita */
     @media print {
       body {
         background: #ffffff !important;
@@ -81,7 +81,7 @@
 
   <!-- ==================== VIRŠUTINĖ NAVIGACIJA (DESKTOP & HEADER) ==================== -->
   <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Logo -->
       <div class="flex items-center gap-2 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm p-1.5">
@@ -114,12 +114,17 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
           <span class="hidden sm:inline">Išsaugoti</span>
         </button>
+        <button onclick="openCloudModal()" id="btn-header-cloud" title="Debesis: sinchronizavimas su Google Sheets" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <span class="hidden xl:inline">Debesis</span>
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+        </button>
         <button onclick="openBackupModal()" id="btn-header-backup" title="Atsarginė kopija (eksportuoti / įkelti duomenis)" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span class="hidden xl:inline">Kopija</span>
           <span id="backup-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
         </button>
-        <button onclick="copyProposalText()" title="Kopijuoti tekstinį pasiūlymą" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
+        <button onclick="copyProposalText()" title="Kopijuoti tekstinį pasiūlymą" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
           <span class="hidden lg:inline">Kopijuoti</span>
         </button>
@@ -146,16 +151,16 @@
           <div class="text-sm text-amber-950">
             <div class="font-bold" id="storage-warning-title">Dėmesio: programėlė atidaryta įterptame lange (pvz., „Google Sites“)</div>
             <p class="text-xs sm:text-sm text-amber-900/90 mt-0.5" id="storage-warning-text">
-              „Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio ir grąžinti senus duomenis. Kad neprarastumėte projektų ir kainyno, prieš išeidami atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.
+              „Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio ir grąžinti senus duomenis. Kad neprarastumėte projektų ir kainyno, prijunkite „Google Sheets“ (mygtukas „Debesis“) arba atsisiųskite kopiją (.json).
             </p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 pl-11 md:pl-0">
-          <button onclick="exportBackupFile()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
-            Atsisiųsti kopiją (.json)
+          <button onclick="openCloudModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+            Prijungti Google Sheets
           </button>
-          <button onclick="openBackupModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition">
-            Įkelti / kodas
+          <button onclick="exportBackupFile()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
+            Kopija (.json)
           </button>
           <button onclick="dismissStorageWarning()" title="Slėpti šį pranešimą" class="p-2 rounded-xl text-amber-700 hover:bg-amber-100 transition text-xs font-bold">✕</button>
         </div>
@@ -203,7 +208,7 @@
                 <button onclick="saveAsNewProject()" title="Išsaugoti šią sąmatą kaip naują atskirą projektą" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition">
                   + Saugoti kaip naują
                 </button>
-                <button onclick="openBackupModal()" id="project-status-badge" title="Spustelėkite atsarginei kopijai" class="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition">Išsaugoma automatiškai</button>
+                <button onclick="openCloudModal()" id="project-status-badge" title="Spustelėkite debesijos / Google Sheets nustatymams" class="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition">Išsaugoma automatiškai</button>
               </div>
             </div>
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -466,6 +471,39 @@
               </div>
             </div>
           </div>
+
+          <!-- EKSPORTUOTI: MAN (SAVIKAINA IR KAINA) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Eksportuoti (MAN)</h3>
+                <p class="text-[11px] text-slate-500">Detali savikaina, kaina klientui ir pelnas</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider shrink-0">Vidinis</span>
+            </div>
+            <div class="p-4 space-y-2.5">
+              <button onclick="exportInternalToPDF()" id="btn-internal-pdf" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-wait text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Eksportuoti PDF (Savikaina ir kaina)</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="copyInternalReportText()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  <span>Kopijuoti tekstą</span>
+                </button>
+                <button onclick="printInternalReport()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                  <span>Spausdinti</span>
+                </button>
+              </div>
+              <button onclick="exportInternalCSV()" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span>Atsisiųsti Excel / CSV lentelę</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -669,26 +707,8 @@
           <!-- Filtrai -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
             <input type="text" id="cat-search" oninput="renderCatalogTable()" placeholder="Ieškoti pagal pavadinimą..." class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
-            <select id="cat-filter-category" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
-              <option value="all">Visos kategorijos</option>
-              <option value="board">Plokštės ir stalviršiai</option>
-              <option value="hinge">Lankstai</option>
-              <option value="drawer">Stalčių sistemos</option>
-              <option value="lift">Pakėlimo mechanizmai</option>
-              <option value="accessory">Kiti priedai</option>
-            </select>
-            <select id="cat-filter-supplier" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
-              <option value="all">Visi tiekėjai</option>
-              <option value="UAB Eugenitas">UAB Eugenitas</option>
-              <option value="Ulmas">Ulmas</option>
-              <option value="Brasa">Brasa</option>
-              <option value="Blulita">Blulita</option>
-              <option value="Furnitanas">Furnitanas</option>
-              <option value="Jurga">Jurga</option>
-              <option value="Darval">Darval</option>
-              <option value="Trukmė">Trukmė</option>
-              <option value="Kita">Kita</option>
-            </select>
+            <select id="cat-filter-category" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none"></select>
+            <select id="cat-filter-supplier" onchange="renderCatalogTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none"></select>
           </div>
 
           <!-- Lentelė -->
@@ -713,14 +733,7 @@
         <div id="catalog-panel-services" class="hidden">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
             <input type="text" id="srv-cat-search" oninput="renderServiceTemplatesTable()" placeholder="Ieškoti paslaugos (pvz., pjovimas, laminavimas, CNC)..." class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
-            <select id="srv-cat-filter-supplier" onchange="renderServiceTemplatesTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none">
-              <option value="all">Visi tiekėjai</option>
-              <option value="UAB Eugenitas">UAB Eugenitas</option>
-              <option value="Ulmas">Ulmas</option>
-              <option value="Brasa">Brasa</option>
-              <option value="Trukmė">Trukmė</option>
-              <option value="Kita">Kita</option>
-            </select>
+            <select id="srv-cat-filter-supplier" onchange="renderServiceTemplatesTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none"></select>
           </div>
 
           <div class="overflow-x-auto">
@@ -752,7 +765,7 @@
               <span>Išsaugoti projektai</span>
               <span id="projects-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0</span>
             </h1>
-            <p class="text-sm text-slate-500">Visi projektai saugomi jūsų naršyklėje. Galite atsidaryti senesnį, dubliuoti arba išsaugoti naują.</p>
+            <p class="text-sm text-slate-500">Visi projektai saugomi naršyklėje, o prijungus „Google Sheets“ — sinchronizuojami visuose įrenginiuose.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openClearAllProjectsModal()" id="btn-clear-all-projects" class="hidden px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-semibold transition">
@@ -770,18 +783,21 @@
           </div>
         </div>
 
-        <!-- Atsarginė kopija ir atkūrimas -->
+        <!-- Debesis ir atsarginė kopija -->
         <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="text-xs sm:text-sm text-slate-700">
-            <div class="font-bold text-slate-900">Atsarginė kopija ir duomenų perkėlimas</div>
+            <div class="font-bold text-slate-900">Sinchronizavimas ir atsarginė kopija</div>
             <div id="projects-storage-status" class="text-xs text-slate-500 mt-0.5">Saugomi visi projektai, kainynas ir apdirbimo paslaugų ruošiniai.</div>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="openCloudModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+              ☁ Google Sheets
+            </button>
             <button onclick="exportBackupFile()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
-              ↓ Atsisiųsti visus (.json)
+              ↓ Atsisiųsti (.json)
             </button>
             <button onclick="triggerBackupFileInput()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
-              ↑ Įkelti iš failo (.json)
+              ↑ Įkelti (.json)
             </button>
             <button onclick="openBackupModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold transition">
               Kopijos kodas
@@ -817,6 +833,71 @@
       <span>Projektai</span>
     </button>
   </nav>
+
+  <!-- ==================== MODALAS: DEBESIES SINCHRONIZAVIMAS (GOOGLE SHEETS) ==================== -->
+  <div id="cloud-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-lg">Google Sheets sinchronizavimas</h3>
+          <p class="text-xs text-slate-500">Matykite tuos pačius projektus ir kainyną kompiuteryje bei telefone.</p>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Būsenos juosta -->
+        <div id="cloud-modal-status" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+          Neprijungta. Įklijuokite „Apps Script“ Web App nuorodą (baigiasi <code>/exec</code>) ir savo slaptažodį (PIN).
+        </div>
+
+        <!-- Nuoroda -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script URL (baigiasi <code>/exec</code>)</label>
+          <input type="url" id="cloud-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+        </div>
+
+        <!-- Slaptažodis / PIN -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Slaptažodis / PIN (reikšmė <code>SLAPTAZODIS</code> skripte)</label>
+          <div class="flex gap-2">
+            <input type="password" id="cloud-pin-input" placeholder="pvz., baldai456" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+            <button type="button" onclick="toggleCloudPinVisibility()" id="btn-toggle-cloud-pin" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shrink-0">Rodyti</button>
+          </div>
+        </div>
+
+        <!-- Automatinis sinchronizavimas -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">Automatinis sinchronizavimas</div>
+            <div class="text-[11px] text-slate-500">Atidarius — atsisiunčia naujausius duomenis; pakeitus — automatiškai įrašo į lentelę.</div>
+          </div>
+          <input type="checkbox" id="cloud-autosync-toggle" checked class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
+        </label>
+
+        <!-- Veiksmų mygtukai -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button onclick="cloudPullAction()" id="btn-cloud-pull" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+            <span>↓ Patikrinti ir atsisiųsti</span>
+          </button>
+          <button onclick="cloudPushAction()" id="btn-cloud-push" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+            <span>↑ Išsiųsti į Google Sheets</span>
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-[11px] text-blue-900 leading-relaxed space-y-1">
+          <div><strong>Pirmą kartą jungiant kompiuteryje:</strong> įklijuokite URL + PIN ir spauskite <strong>„↑ Išsiųsti į Google Sheets“</strong> (jei lentelė dar tuščia).</div>
+          <div><strong>Jungiant telefone ar kitame įrenginyje:</strong> įklijuokite tą patį URL + PIN ir spauskite <strong>„↓ Patikrinti ir atsisiųsti“</strong>.</div>
+          <div class="text-blue-700">Nuoroda ir PIN saugomi tik šios naršyklės atmintyje — į viešą „GitHub“ kodą jie nepatenka.</div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button onclick="disconnectCloud()" id="btn-cloud-disconnect" class="hidden px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold transition">Atjungti šį įrenginį</button>
+          <button onclick="closeCloudModal()" class="ml-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Uždaryti</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODALAS: PASIRINKTI IŠ KAINYNO ==================== -->
   <div id="catalog-picker-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -945,7 +1026,7 @@
         <button onclick="closeClearAllProjectsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="text-sm text-slate-600">Visi išsaugoti projektai bus visam laikui pašalinti iš šio įrenginio naršyklės. <strong>„Mano kainynas“</strong> ir apdirbimo paslaugų ruošiniai liks nepaliesti.</p>
+        <p class="text-sm text-slate-600">Visi išsaugoti projektai bus visam laikui pašalinti. <strong>„Mano kainynas“</strong> ir apdirbimo paslaugų ruošiniai liks nepaliesti.</p>
         <div class="flex justify-end gap-2">
           <button onclick="closeClearAllProjectsModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Atšaukti</button>
           <button onclick="confirmClearAllProjects()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">Taip, ištrinti visus</button>
@@ -970,7 +1051,8 @@
       PROJECTS: 'baldu_samata_pro_projects_v4',
       CURRENT: 'baldu_samata_pro_current_v4',
       LAST_BACKUP: 'baldu_samata_pro_last_backup_v2',
-      CUSTOM_META: 'baldu_samata_pro_meta_v1'
+      CUSTOM_META: 'baldu_samata_pro_meta_v1',
+      CLOUD_CONFIG: 'baldu_samata_pro_cloud_v1'
     };
 
     // Seni projektų raktai, kuriuos automatiškai išvalome, palikdami visą kainyną ir apdirbimo paslaugas
@@ -1013,7 +1095,7 @@
       accessory: 'Kiti priedai'
     };
 
-    // Baziniai plokščių apdirbimo paslaugų ruošiniai (išlieka visiškai nepaliesti pašalinus projektus)
+    // Baziniai plokščių apdirbimo paslaugų ruošiniai
     const DEFAULT_SERVICE_TEMPLATES = [
       { id: 'cs_eug1', name: 'Pjovimas LMDP 18 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
       { id: 'cs_eug2', name: 'Pjovimas HDF', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
@@ -1028,7 +1110,7 @@
 
     const DEFAULT_CATALOG = [
       ...DEFAULT_SERVICE_TEMPLATES,
-      // UAB Eugenitas (iš užsakymo Nr. 88952)
+      // UAB Eugenitas
       { id: 'c_eug1', name: 'SANDELYS 112_PE_18LMDP Pilkas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 11.66 },
       { id: 'c_eug2', name: 'ULMAS 0381 BS 18LMDP Bukas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 69.70 },
       { id: 'c_eug3', name: 'SANDELYS HDF PILKA (Pilka šviesi)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 4.73 },
@@ -1130,12 +1212,22 @@
     let currentCatalogSubtab = 'materials'; // 'materials' | 'services'
     let pickerTargetType = 'hardware'; // 'board' | 'hardware' | 'service'
 
-    // Atminties būsenos (Google Sites / iframe ir localStorage patikra)
+    // Atminties būsenos
     let storageAvailable = true;
     let isEmbeddedContext = false;
     let hasUnsavedBackup = false;
     let warningDismissedThisSession = false;
     let lastBackupAt = null;
+
+    // Debesies (Google Sheets) būsenos
+    let cloudConfig = { url: '', pin: '', autoSync: true, lastSyncAt: null };
+    let cloudState = { status: 'disconnected', message: '' }; // 'disconnected' | 'syncing' | 'synced' | 'error' | 'empty'
+    let cloudPushTimer = null;
+    let cloudPullInFlight = false;
+    let cloudPushInFlight = false;
+    let cloudPushQueued = false;
+    let isApplyingRemoteState = false;
+    let initialCloudCheckDone = false;
 
     function detectStorageEnvironment() {
       try {
@@ -1150,14 +1242,13 @@
         try {
           inIframe = window.self !== window.top;
         } catch (e) {
-          inIframe = true; // Cross-origin iframe
+          inIframe = true;
         }
         isEmbeddedContext = inIframe || (isGoogleEmbedHost && !isLocalFile);
       } catch (e) {
         isEmbeddedContext = true;
       }
 
-      // Realus localStorage veikimo testas
       try {
         const testKey = '__baldu_samata_storage_test__';
         localStorage.setItem(testKey, '1');
@@ -1238,6 +1329,56 @@
       }
     }
 
+    function updateCloudUI() {
+      const dot = document.getElementById('cloud-status-dot');
+      const statusBox = document.getElementById('cloud-modal-status');
+      const disconnectBtn = document.getElementById('btn-cloud-disconnect');
+      const isConfigured = !!(cloudConfig.url && cloudConfig.url.trim());
+
+      if (disconnectBtn) {
+        disconnectBtn.classList.toggle('hidden', !isConfigured);
+      }
+
+      if (dot) {
+        if (!isConfigured) {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
+        } else if (cloudState.status === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0';
+        } else if (cloudState.status === 'synced') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        } else if (cloudState.status === 'empty') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        } else if (cloudState.status === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        }
+      }
+
+      if (statusBox) {
+        const lastTxt = cloudConfig.lastSyncAt ? ` Paskutinė sinchronizacija: <strong>${escHtml(fmtDateTimeLt(cloudConfig.lastSyncAt))}</strong>.` : '';
+        if (!isConfigured) {
+          statusBox.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed';
+          statusBox.innerHTML = 'Neprijungta. Įklijuokite „Apps Script“ Web App nuorodą (baigiasi <code>/exec</code>) ir savo slaptažodį (PIN).';
+        } else if (cloudState.status === 'syncing') {
+          statusBox.className = 'p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed';
+          statusBox.innerHTML = `<strong>Vyksta sinchronizavimas...</strong> ${escHtml(cloudState.message || '')}`;
+        } else if (cloudState.status === 'synced') {
+          statusBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed';
+          statusBox.innerHTML = `<strong>Prijungta prie „Google Sheets“!</strong> ${escHtml(cloudState.message || '')}${lastTxt}`;
+        } else if (cloudState.status === 'empty') {
+          statusBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed';
+          statusBox.innerHTML = `<strong>Ryšys veikia, bet lentelė dar tuščia.</strong> ${escHtml(cloudState.message || 'Paspauskite „↑ Išsiųsti į Google Sheets“, kad įkeltumėte esamus duomenis.')}`;
+        } else if (cloudState.status === 'error') {
+          statusBox.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 leading-relaxed';
+          statusBox.innerHTML = `<strong>Sinchronizavimo klaida:</strong> ${escHtml(cloudState.message || 'Nepavyko prisijungti.')}${lastTxt}`;
+        } else {
+          statusBox.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed';
+          statusBox.innerHTML = `Nuoroda išsaugota. Spauskite <strong>„↓ Patikrinti ir atsisiųsti“</strong> arba <strong>„↑ Išsiųsti į Google Sheets“</strong>.${lastTxt}`;
+        }
+      }
+    }
+
     function updateStorageStatusUI(writeOk = true) {
       const badge = document.getElementById('project-status-badge');
       const alertDot = document.getElementById('backup-alert-dot');
@@ -1249,17 +1390,29 @@
 
       const healthy = storageAvailable && writeOk;
       const isSaved = isCurrentProjectSaved();
+      const isCloudOn = !!(cloudConfig.url && cloudConfig.url.trim());
       const backupNote = lastBackupAt ? ` Paskutinė kopija: ${fmtDateTimeLt(lastBackupAt)}.` : '';
 
       if (badge) {
-        if (!healthy) {
+        if (isCloudOn && cloudState.status === 'syncing') {
+          badge.textContent = 'Sinchronizuojama...';
+          badge.className = 'text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-full transition';
+        } else if (isCloudOn && cloudState.status === 'synced') {
+          badge.textContent = isSaved ? 'Sinchronizuota su Google Sheets' : 'Neišsaugotas juodraštis';
+          badge.className = isSaved
+            ? 'text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-full transition'
+            : 'text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1 rounded-full transition';
+        } else if (isCloudOn && cloudState.status === 'error') {
+          badge.textContent = '⚠ Debesies klaida — tikrinti';
+          badge.className = 'text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-full transition';
+        } else if (!healthy) {
           badge.textContent = '⚠ Saugojimas ribotas — darykite kopiją';
           badge.className = 'text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-full transition';
         } else if (!isSaved) {
           badge.textContent = 'Neišsaugotas juodraštis';
           badge.className = 'text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1 rounded-full transition';
         } else if (isEmbeddedContext) {
-          badge.textContent = 'Google Sites — darykite kopiją';
+          badge.textContent = 'Google Sites — prijunkite Debesį';
           badge.className = 'text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition';
         } else {
           badge.textContent = 'Išsaugoma automatiškai';
@@ -1268,28 +1421,30 @@
       }
 
       if (alertDot) {
-        alertDot.classList.toggle('hidden', healthy && !isEmbeddedContext);
+        alertDot.classList.toggle('hidden', isCloudOn || (healthy && !isEmbeddedContext));
       }
 
       if (banner) {
-        const showBanner = (!healthy || isEmbeddedContext) && !warningDismissedThisSession;
+        const showBanner = !isCloudOn && (!healthy || isEmbeddedContext) && !warningDismissedThisSession;
         banner.classList.toggle('hidden', !showBanner);
         if (!healthy && warnTitle && warnText) {
           warnTitle.textContent = 'Naršyklė blokuoja automatinį duomenų išsaugojimą';
-          warnText.textContent = 'Jūsų pakeitimai šiuo metu laikomi tik laikinai (uždarius puslapį dings). Prieš išeidami būtinai atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.';
+          warnText.textContent = 'Jūsų pakeitimai šiuo metu laikomi tik laikinai (uždarius puslapį dings). Prijunkite „Google Sheets“ arba atsisiųskite kopiją (.json).';
         } else if (isEmbeddedContext && warnTitle && warnText) {
           warnTitle.textContent = 'Dėmesio: programėlė atidaryta įterptame lange (pvz., „Google Sites“)';
-          warnText.textContent = '„Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio ir grąžinti senus duomenis. Norėdami garantuotai išsaugoti projektus ir kainyną, atsisiųskite atsarginę kopiją (.json) arba nukopijuokite duomenų kodą.';
+          warnText.textContent = '„Google Sites“ gali automatiškai išvalyti naršyklės atmintį išėjus iš puslapio. Norėdami garantuotai išsaugoti projektus ir kainyną, prijunkite „Google Sheets“ (mygtukas „Debesis“) arba atsisiųskite kopiją (.json).';
         }
       }
 
       if (projStatus) {
-        if (!healthy) {
-          projStatus.textContent = 'Naršyklės atmintis blokuojama — naudokite atsarginę kopiją (.json) arba kodą.' + backupNote;
+        if (isCloudOn && cloudState.status === 'synced') {
+          projStatus.textContent = `Sinchronizuota su „Google Sheets“.${cloudConfig.lastSyncAt ? ` Paskutinį kartą: ${fmtDateTimeLt(cloudConfig.lastSyncAt)}.` : ''}` + backupNote;
+        } else if (!healthy) {
+          projStatus.textContent = 'Naršyklės atmintis blokuojama — prijunkite „Google Sheets“ arba naudokite kopiją (.json).' + backupNote;
         } else if (isEmbeddedContext) {
-          projStatus.textContent = '„Google Sites“ aplinkoje rekomenduojame prieš išeinant atsisiųsti kopiją (.json).' + backupNote;
+          projStatus.textContent = '„Google Sites“ aplinkoje rekomenduojame prijungti „Google Sheets“ arba atsisiųsti kopiją (.json).' + backupNote;
         } else {
-          projStatus.textContent = 'Duomenys automatiškai saugomi šiame įrenginyje. Kopija leidžia perkelti juos į kitą įrenginį.' + backupNote;
+          projStatus.textContent = 'Prijunkite „Google Sheets“, kad projektai matytųsi ir kompiuteryje, ir telefone.' + backupNote;
         }
       }
 
@@ -1301,6 +1456,8 @@
             : 'Automatinis saugojimas naršyklėje <strong>veikia</strong>.';
         modalStatus.innerHTML = `${modeText}<br>Dabartinėje sesijoje yra: <strong>${projects.length} proj.</strong> ir <strong>${catalog.length} kainyno įrašai</strong>.${backupNote ? `<br>${escHtml(backupNote.trim())}` : ''}`;
       }
+
+      updateCloudUI();
     }
 
     function dismissStorageWarning() {
@@ -1309,7 +1466,33 @@
       if (banner) banner.classList.add('hidden');
     }
 
+    function loadCloudConfig() {
+      if (!storageAvailable) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CLOUD_CONFIG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          cloudConfig = {
+            url: String(parsed.url || '').trim(),
+            pin: String(parsed.pin || ''),
+            autoSync: parsed.autoSync !== false,
+            lastSyncAt: parsed.lastSyncAt || null
+          };
+        }
+      } catch (e) {
+        cloudConfig = { url: '', pin: '', autoSync: true, lastSyncAt: null };
+      }
+    }
+
+    function saveCloudConfig() {
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CLOUD_CONFIG, JSON.stringify(cloudConfig));
+      } catch (e) { /* ignoruojame */ }
+    }
+
     function loadState() {
+      loadCloudConfig();
       try {
         if (storageAvailable) {
           // Išvalome senus projektų raktus (v1/v2/v3), išsaugodami kainyną ir apdirbimo paslaugas
@@ -1333,7 +1516,6 @@
           const savedCatalog = localStorage.getItem(STORAGE_KEYS.CATALOG);
           catalog = savedCatalog ? JSON.parse(savedCatalog) : [...DEFAULT_CATALOG];
 
-          // Jei vartotojas jau turėjo išsaugotą kainyną be apdirbimo paslaugų, pridedame bazinius ruošinius
           if (!catalog.some(item => item.category === 'service')) {
             catalog = [...DEFAULT_SERVICE_TEMPLATES, ...catalog];
             localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
@@ -1370,82 +1552,381 @@
       }
     }
 
-    function persistCurrent() {
+    function persistCurrent(skipCloud = false) {
       const updatedInList = syncCurrentIntoProjects(false);
       hasUnsavedBackup = true;
+      let ok = false;
       if (!storageAvailable) {
         updateStorageStatusUI(false);
-        return false;
-      }
-      try {
-        localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify(project));
-        if (updatedInList) {
-          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify(project));
+          if (updatedInList) {
+            localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+          }
+          ok = true;
+          updateStorageStatusUI(true);
+        } catch (e) {
+          console.error('Nepavyko išsaugoti dabartinio projekto:', e);
+          storageAvailable = false;
+          updateStorageStatusUI(false);
         }
-        updateStorageStatusUI(true);
-        return true;
-      } catch (e) {
-        console.error('Nepavyko išsaugoti dabartinio projekto:', e);
-        storageAvailable = false;
+      }
+      if (!skipCloud && updatedInList) scheduleCloudPush();
+      return ok;
+    }
+
+    function persistCatalog(skipCloud = false) {
+      hasUnsavedBackup = true;
+      let ok = false;
+      if (!storageAvailable) {
         updateStorageStatusUI(false);
-        return false;
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+          ok = true;
+          updateStorageStatusUI(true);
+        } catch (e) {
+          console.error('Nepavyko išsaugoti kainyno:', e);
+          storageAvailable = false;
+          updateStorageStatusUI(false);
+        }
+      }
+      if (!skipCloud) scheduleCloudPush();
+      return ok;
+    }
+
+    function persistCustomMeta(skipCloud = false) {
+      hasUnsavedBackup = true;
+      let ok = false;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_META, JSON.stringify({
+            categories: customCategories,
+            suppliers: customSuppliers
+          }));
+          ok = true;
+          updateStorageStatusUI(true);
+        } catch (e) {
+          console.error('Nepavyko išsaugoti kategorijų/tiekėjų:', e);
+          storageAvailable = false;
+          updateStorageStatusUI(false);
+        }
+      }
+      if (!skipCloud) scheduleCloudPush();
+      return ok;
+    }
+
+    function persistProjects(skipCloud = false) {
+      hasUnsavedBackup = true;
+      let ok = false;
+      if (!storageAvailable) {
+        updateStorageStatusUI(false);
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+          ok = true;
+          updateStorageStatusUI(true);
+        } catch (e) {
+          console.error('Nepavyko išsaugoti projektų:', e);
+          storageAvailable = false;
+          updateStorageStatusUI(false);
+        }
+      }
+      if (!skipCloud) scheduleCloudPush();
+      return ok;
+    }
+
+    // =========================================================================
+    // 2B. GOOGLE SHEETS (DEBESIS) SINCHRONIZAVIMAS
+    // =========================================================================
+    function openCloudModal() {
+      document.getElementById('cloud-url-input').value = cloudConfig.url || '';
+      document.getElementById('cloud-pin-input').value = cloudConfig.pin || '';
+      document.getElementById('cloud-autosync-toggle').checked = cloudConfig.autoSync !== false;
+      updateCloudUI();
+      document.getElementById('cloud-modal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloud-modal').classList.add('hidden');
+    }
+
+    function toggleCloudPinVisibility() {
+      const inp = document.getElementById('cloud-pin-input');
+      const btn = document.getElementById('btn-toggle-cloud-pin');
+      if (!inp || !btn) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Slėpti';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Rodyti';
       }
     }
 
-    function persistCatalog() {
-      hasUnsavedBackup = true;
-      if (!storageAvailable) {
-        updateStorageStatusUI(false);
-        return false;
+    function readAndValidateCloudInputs() {
+      const url = (document.getElementById('cloud-url-input').value || '').trim();
+      const pin = (document.getElementById('cloud-pin-input').value || '').trim();
+      const autoSync = !!document.getElementById('cloud-autosync-toggle').checked;
+
+      if (!url) {
+        cloudState = { status: 'error', message: 'Įklijuokite Google Apps Script nuorodą.' };
+        updateStorageStatusUI(storageAvailable);
+        showToast('Įklijuokite Google Apps Script nuorodą.', 'error');
+        return null;
       }
+      if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(url) && !/^https:\/\//i.test(url)) {
+        cloudState = { status: 'error', message: 'Nuoroda turi prasidėti https://script.google.com/macros/s/...' };
+        updateStorageStatusUI(storageAvailable);
+        showToast('Neteisingas nuorodos formatas.', 'error');
+        return null;
+      }
+      if (/\/dev(\?|$)/i.test(url)) {
+        cloudState = { status: 'error', message: 'Įklijavote testinę „/dev“ nuorodą. Reikalinga vieša diegimo nuoroda, kuri baigiasi „/exec“.' };
+        updateStorageStatusUI(storageAvailable);
+        showToast('Nuoroda turi baigtis /exec (ne /dev).', 'error');
+        return null;
+      }
+
+      cloudConfig.url = url;
+      cloudConfig.pin = pin;
+      cloudConfig.autoSync = autoSync;
+      saveCloudConfig();
+      return { url, pin, autoSync };
+    }
+
+    function setCloudButtonsDisabled(disabled) {
+      const pullBtn = document.getElementById('btn-cloud-pull');
+      const pushBtn = document.getElementById('btn-cloud-push');
+      if (pullBtn) pullBtn.disabled = disabled;
+      if (pushBtn) pushBtn.disabled = disabled;
+    }
+
+    function scheduleCloudPush() {
+      if (isApplyingRemoteState || !initialCloudCheckDone) return;
+      if (!cloudConfig.url || !cloudConfig.autoSync) return;
+      if (cloudState.status === 'empty') return; // Neperrašome kol vartotojas neinicijavo
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        cloudPushTimer = null;
+        pushToCloud({ silent: true });
+      }, 1500);
+    }
+
+    function cloudPullAction() {
+      const cfg = readAndValidateCloudInputs();
+      if (!cfg) return;
+      pullFromCloud({ silent: false });
+    }
+
+    function cloudPushAction() {
+      const cfg = readAndValidateCloudInputs();
+      if (!cfg) return;
+      if (cloudPushTimer) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
+      }
+      pushToCloud({ silent: false });
+    }
+
+    function disconnectCloud() {
+      if (cloudPushTimer) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
+      }
+      cloudConfig = { url: '', pin: '', autoSync: true, lastSyncAt: null };
+      cloudState = { status: 'disconnected', message: '' };
+      saveCloudConfig();
+      document.getElementById('cloud-url-input').value = '';
+      document.getElementById('cloud-pin-input').value = '';
+      updateStorageStatusUI(storageAvailable);
+      showToast('Google Sheets atjungtas šiame įrenginyje.', 'info');
+    }
+
+    async function pullFromCloud({ silent = false } = {}) {
+      if (!cloudConfig.url || cloudPullInFlight) return false;
+      cloudPullInFlight = true;
+      setCloudButtonsDisabled(true);
+      cloudState = { status: 'syncing', message: 'Atsisiunčiama iš Google Sheets...' };
+      updateStorageStatusUI(storageAvailable);
+
       try {
-        localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
-        updateStorageStatusUI(true);
+        const sep = cloudConfig.url.includes('?') ? '&' : '?';
+        const reqUrl = `${cloudConfig.url}${sep}pin=${encodeURIComponent(cloudConfig.pin || '')}&_t=${Date.now()}`;
+        const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) {
+          throw new Error(`Serverio klaida (${res.status}). Patikrinkite, ar prieiga nustatyta „Bet kas (Anyone)“.`);
+        }
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('Gautas ne JSON atsakymas — patikrinkite, ar nuoroda baigiasi /exec ir ar pasirinkta „Bet kas (Anyone)“.');
+        }
+
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || 'Nepavyko nuskaityti duomenų.');
+        }
+
+        const isEmpty = !!data.isEmpty || (
+          (!Array.isArray(data.projects) || data.projects.length === 0) &&
+          (!Array.isArray(data.catalog) || data.catalog.length === 0) &&
+          !data.updatedAt
+        );
+
+        if (isEmpty) {
+          cloudState = {
+            status: 'empty',
+            message: 'Ryšys veikia! Kadangi lentelė tuščia, spauskite „↑ Išsiųsti į Google Sheets“, kad įkeltumėte esamus duomenis.'
+          };
+          if (!silent) showToast('Ryšys veikia! Lentelė dar tuščia — spauskite „Išsiųsti“.', 'info');
+          return true;
+        }
+
+        // Taikome duomenis iš Google Sheets
+        isApplyingRemoteState = true;
+        try {
+          if (Array.isArray(data.catalog) && data.catalog.length > 0) {
+            catalog = data.catalog;
+          }
+          if (Array.isArray(data.customCategories)) {
+            customCategories = data.customCategories;
+          }
+          if (Array.isArray(data.customSuppliers)) {
+            customSuppliers = data.customSuppliers;
+          }
+          if (Array.isArray(data.projects)) {
+            projects = data.projects.map(normalizeProject);
+          }
+
+          // Parenkame aktyvų projektą
+          const currentId = project ? project.id : null;
+          let matched = currentId ? projects.find(p => p.id === currentId) : null;
+          if (!matched && data.currentProjectId) {
+            matched = projects.find(p => p.id === data.currentProjectId);
+          }
+          if (!matched && projects.length > 0 && (!project || (!project.title && project.boards.length === 0 && project.hardware.length === 0))) {
+            matched = projects[0];
+          }
+          if (matched) {
+            project = normalizeProject(JSON.parse(JSON.stringify(matched)));
+          }
+
+          persistCatalog(true);
+          persistCustomMeta(true);
+          persistProjects(true);
+          persistCurrent(true);
+
+          populateCategoryAndSupplierDropdowns();
+          populateCabinetMaterialDropdowns();
+          populateProjectInputs();
+          renderCatalogTable();
+          renderServiceTemplatesTable();
+          renderProjectsGrid();
+          updateServiceTemplatesCount();
+          updateProjectsCountBadges();
+        } finally {
+          isApplyingRemoteState = false;
+        }
+
+        cloudConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
+        saveCloudConfig();
+        cloudState = {
+          status: 'synced',
+          message: `Atsisiųsta: ${projects.length} proj. ir ${catalog.length} kainyno įrašai.`
+        };
+        if (!silent) showToast(`Atsisiųsta iš Google Sheets (${projects.length} proj., ${catalog.length} įraš.)!`);
         return true;
-      } catch (e) {
-        console.error('Nepavyko išsaugoti kainyno:', e);
-        storageAvailable = false;
-        updateStorageStatusUI(false);
+      } catch (err) {
+        console.error('Google Sheets GET klaida:', err);
+        const msg = err && err.message ? err.message : 'Nepavyko prisijungti prie Google Sheets.';
+        cloudState = { status: 'error', message: msg };
+        if (!silent) showToast('Klaida: ' + msg, 'error');
         return false;
+      } finally {
+        cloudPullInFlight = false;
+        initialCloudCheckDone = true;
+        setCloudButtonsDisabled(false);
+        updateStorageStatusUI(storageAvailable);
       }
     }
 
-    function persistCustomMeta() {
-      hasUnsavedBackup = true;
-      if (!storageAvailable) {
-        updateStorageStatusUI(false);
+    async function pushToCloud({ silent = false } = {}) {
+      if (!cloudConfig.url) return false;
+      if (cloudPushInFlight) {
+        cloudPushQueued = true;
         return false;
       }
-      try {
-        localStorage.setItem(STORAGE_KEYS.CUSTOM_META, JSON.stringify({
-          categories: customCategories,
-          suppliers: customSuppliers
-        }));
-        updateStorageStatusUI(true);
-        return true;
-      } catch (e) {
-        console.error('Nepavyko išsaugoti kategorijų/tiekėjų:', e);
-        storageAvailable = false;
-        updateStorageStatusUI(false);
-        return false;
-      }
-    }
 
-    function persistProjects() {
-      hasUnsavedBackup = true;
-      if (!storageAvailable) {
-        updateStorageStatusUI(false);
-        return false;
-      }
+      cloudPushInFlight = true;
+      if (!silent) setCloudButtonsDisabled(true);
+      cloudState = { status: 'syncing', message: 'Siunčiama į Google Sheets...' };
+      updateStorageStatusUI(storageAvailable);
+
       try {
-        localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
-        updateStorageStatusUI(true);
+        syncCurrentIntoProjects(false);
+        const payload = {
+          pin: cloudConfig.pin || '',
+          projects,
+          catalog,
+          customCategories,
+          customSuppliers,
+          currentProjectId: project ? project.id : null
+        };
+
+        // Naudojame text/plain, kad išvengtume CORS OPTIONS užklausos su Google Apps Script
+        const res = await fetch(cloudConfig.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+
+        if (!res.ok) {
+          throw new Error(`Serverio klaida (${res.status}).`);
+        }
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('Gautas netinkamas atsakymas iš Google Apps Script.');
+        }
+
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || 'Nepavyko išsaugoti duomenų.');
+        }
+
+        cloudConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
+        saveCloudConfig();
+        hasUnsavedBackup = false;
+        cloudState = {
+          status: 'synced',
+          message: `Įrašyta: ${projects.length} proj. ir ${catalog.length} kainyno įrašai.`
+        };
+        if (!silent) showToast(`Išsiųsta į Google Sheets (${projects.length} proj., ${catalog.length} įraš.)!`);
         return true;
-      } catch (e) {
-        console.error('Nepavyko išsaugoti projektų:', e);
-        storageAvailable = false;
-        updateStorageStatusUI(false);
+      } catch (err) {
+        console.error('Google Sheets POST klaida:', err);
+        const msg = err && err.message ? err.message : 'Nepavyko įrašyti į Google Sheets.';
+        cloudState = { status: 'error', message: msg };
+        if (!silent) showToast('Klaida siunčiant: ' + msg, 'error');
         return false;
+      } finally {
+        cloudPushInFlight = false;
+        initialCloudCheckDone = true;
+        if (!silent) setCloudButtonsDisabled(false);
+        updateStorageStatusUI(storageAvailable);
+        if (cloudPushQueued) {
+          cloudPushQueued = false;
+          scheduleCloudPush();
+        }
       }
     }
 
@@ -1469,7 +1950,6 @@
     function calculateTotals(proj = project) {
       const wasteMult = 1 + ((parseFloat(proj.boardWastePercent) || 0) / 100);
 
-      // 1. Plokštės ir briaunos (kiekviena eilutė apvalinama iki centų)
       let boardsOnlyCost = 0;
       proj.boards.forEach(b => {
         const qty = parseFloat(b.qty) || 0;
@@ -1478,7 +1958,6 @@
         boardsOnlyCost = round2(boardsOnlyCost + round2(rawLine));
       });
 
-      // Apdirbimo paslaugos (kiekviena eilutė apvalinama iki centų)
       let servicesCost = 0;
       proj.services.forEach(s => {
         const rawLine = (parseFloat(s.qty) || 0) * (parseFloat(s.price) || 0);
@@ -1487,13 +1966,11 @@
 
       const totalBoardsAndServices = round2(boardsOnlyCost + servicesCost);
 
-      // 2. Furnitūra
       let hardwareBaseCost = 0;
       proj.hardware.forEach(h => {
         hardwareBaseCost = round2(hardwareBaseCost + round2((parseFloat(h.qty) || 0) * (parseFloat(h.price) || 0)));
       });
 
-      // Smulki furnitūra
       let smallHwCost = 0;
       if (proj.smallHardware.mode === 'percent') {
         smallHwCost = round2((boardsOnlyCost + hardwareBaseCost) * ((parseFloat(proj.smallHardware.value) || 0) / 100));
@@ -1503,7 +1980,6 @@
 
       const totalHardware = round2(hardwareBaseCost + smallHwCost);
 
-      // 3. Nestandartinės dalys
       let totalCustom = 0;
       if (proj.enableCustomParts) {
         proj.customParts.forEach(cp => {
@@ -1511,7 +1987,6 @@
         });
       }
 
-      // 4. Darbai ir logistika
       const materialsBaseForLabor = round2(totalBoardsAndServices + totalHardware + totalCustom);
       let laborOnlyCost = 0;
       proj.labor.forEach(l => {
@@ -1530,11 +2005,8 @@
       }
 
       const totalLaborAndLogistics = round2(laborOnlyCost + transportCost);
-
-      // Bendra savikaina
       const totalCost = round2(totalBoardsAndServices + totalHardware + totalCustom + totalLaborAndLogistics);
 
-      // Antkainis
       let markupEur = 0;
       if (proj.pricing.markupMode === 'percent') {
         markupEur = round2(totalCost * ((parseFloat(proj.pricing.markupValue) || 0) / 100));
@@ -1544,7 +2016,6 @@
 
       const subtotalBeforeDiscount = round2(totalCost + markupEur);
 
-      // Nuolaida klientui
       let discountEur = 0;
       if (proj.pricing.discountMode === 'percent') {
         discountEur = round2(subtotalBeforeDiscount * ((parseFloat(proj.pricing.discountValue) || 0) / 100));
@@ -1558,8 +2029,6 @@
 
       const netProfit = round2(clientNet - totalCost);
       const marginPercent = clientNet > 0 ? (netProfit / clientNet) * 100 : 0;
-
-      // Koeficientas proporcingam kainų paskirstymui kliento pasiūlyme (be nuolaidos)
       const clientDistMult = totalCost > 0 ? (subtotalBeforeDiscount / totalCost) : 1;
 
       return {
@@ -1594,7 +2063,6 @@
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
 
-      // Desktop nav styling
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
         btn.classList.add('text-slate-600', 'hover:text-slate-900');
@@ -1605,7 +2073,6 @@
         activeDesk.classList.remove('text-slate-600', 'hover:text-slate-900');
       }
 
-      // Mobile nav styling
       document.querySelectorAll('.mob-nav-btn').forEach(btn => {
         btn.classList.remove('text-blue-600', 'bg-blue-50');
         btn.classList.add('text-slate-500');
@@ -1705,7 +2172,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-6px)';
         setTimeout(() => toast.remove(), 300);
-      }, 2600);
+      }, 2800);
     }
 
     // =========================================================================
@@ -2162,7 +2629,6 @@
       document.getElementById('labor-subtotal-badge').textContent = fmtEur(t.totalLaborAndLogistics);
       document.getElementById('transport-total').textContent = fmtEur(t.transportCost);
 
-      // Atnaujinti darbų eilučių sumas
       const matBase = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
       project.labor.forEach((l, idx) => {
         const el = document.getElementById('labor-line-total-' + idx);
@@ -2174,7 +2640,6 @@
         el.textContent = fmtEur(lineTotal);
       });
 
-      // Suvestinės kortelė (MAN)
       document.getElementById('sum-client-final').textContent = fmtEur(t.clientFinal);
       document.getElementById('sum-vat-subtitle').textContent = project.applyVat
         ? `Su 21 % PVM (Be PVM: ${fmtEur(t.clientNet)}, PVM: ${fmtEur(t.vatAmount)})`
@@ -2190,7 +2655,6 @@
       document.getElementById('sum-net-profit').textContent = fmtEur(t.netProfit);
       document.getElementById('sum-margin-badge').textContent = `Marža: ${fmtNum(t.marginPercent, 1)} %`;
 
-      // Vizuali proporcijų juosta
       const denom = Math.max(t.clientNet, t.totalCost, 1);
       document.getElementById('bar-boards').style.width = ((t.totalBoardsAndServices / denom) * 100).toFixed(1) + '%';
       document.getElementById('bar-hardware').style.width = ((t.totalHardware / denom) * 100).toFixed(1) + '%';
@@ -2204,7 +2668,7 @@
     }
 
     // =========================================================================
-    // 8. KLIENTO KOMERCINIS PASIŪLYMAS (PERŽIŪRA, PDF, KOPIJAVIMAS)
+    // 8. KLIENTO KOMERCINIS PASIŪLYMAS + VIDINĖS SĄMATOS (MAN) EKSPORTAS
     // =========================================================================
     function buildClientProposalHTML() {
       const t = calculateTotals();
@@ -2243,7 +2707,6 @@
         });
       }
 
-      // Apvalinimo korekcija paskutinei eilutei, kad suma tiksliai sutaptų su subtotalBeforeDiscount
       if (rows.length > 0) {
         const sumRows = round2(rows.reduce((acc, r) => acc + r.amount, 0));
         const diff = round2(t.subtotalBeforeDiscount - sumRows);
@@ -2364,7 +2827,6 @@
       showToast('Generuojamas A4 PDF pasiūlymas...', 'info');
 
       try {
-        // Sukuriame švarų A4 konteinerį su pasiūlymo turiniu
         const container = document.createElement('div');
         container.style.width = '710px';
         container.style.padding = '16px';
@@ -2373,7 +2835,6 @@
         container.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
         container.innerHTML = buildClientProposalHTML();
 
-        // Failo pavadinimas pagal projektą ir datą
         const safeTitle = (project.title || 'baldu_pasiulymas')
           .toLowerCase()
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -2385,12 +2846,7 @@
           margin: [10, 10, 10, 10],
           filename: filename,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            logging: false,
-            backgroundColor: '#ffffff'
-          },
+          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
           pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         };
@@ -2410,6 +2866,22 @@
       window.print();
     }
 
+    function copyTextToClipboard(text, successMsg, failMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast(failMsg, 'error');
+      }
+    }
+
     function copyProposalText() {
       const t = calculateTotals();
       const lines = [
@@ -2424,18 +2896,436 @@
         project.notes ? `Pastabos: ${project.notes}` : null
       ].filter(Boolean).join('\n');
 
+      copyTextToClipboard(lines, 'Pasiūlymas nukopijuotas į iškarpinę!', 'Nepavyko nukopijuoti teksto.');
+    }
+
+    // --- VIDINĖS SĄMATOS (MAN: SAVIKAINA IR KAINA) EKSPORTAS ---
+    function buildInternalReportHTML() {
+      const t = calculateTotals();
+      const wastePct = parseFloat(project.boardWastePercent) || 0;
+      const wasteMult = 1 + (wastePct / 100);
+      const matBaseForLabor = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
+
+      const boardRows = project.boards.map(b => {
+        const qty = parseFloat(b.qty) || 0;
+        const price = parseFloat(b.pricePerUnit) || 0;
+        const unitLbl = b.unitType === 'sheets' ? 'lap.' : b.unitType === 'm' ? 'm' : 'm²';
+        const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
+        const wasteNote = (b.unitType === 'm2' && wastePct > 0) ? ` (+${wastePct}% atraiž.)` : '';
+        return `
+          <tr>
+            <td class="py-1.5 pr-3 text-slate-800">${escHtml(b.name || 'Plokštė / briauna')}${wasteNote}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtNum(qty, 2)} ${unitLbl}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(price)}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const serviceRows = project.services.filter(s => (parseFloat(s.qty) || 0) > 0 || (parseFloat(s.price) || 0) > 0).map(s => {
+        const qty = parseFloat(s.qty) || 0;
+        const price = parseFloat(s.price) || 0;
+        const lineTotal = round2(qty * price);
+        return `
+          <tr>
+            <td class="py-1.5 pr-3 text-slate-800">${escHtml(s.name || 'Apdirbimo paslauga')}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtNum(qty, 2)} ${escHtml(s.unit || 'vnt.')}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(price)}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const hwRows = project.hardware.map(h => {
+        const qty = parseFloat(h.qty) || 0;
+        const price = parseFloat(h.price) || 0;
+        const lineTotal = round2(qty * price);
+        return `
+          <tr>
+            <td class="py-1.5 pr-3 text-slate-800">${escHtml(h.name || 'Furnitūra')}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtNum(qty, 2)} vnt.</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(price)}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const smallHwRow = t.smallHwCost > 0 ? `
+        <tr>
+          <td class="py-1.5 pr-3 text-slate-800">Smulki furnitūra (${project.smallHardware.mode === 'percent' ? `${project.smallHardware.value}%` : 'fiksuota'})</td>
+          <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">1 kompl.</td>
+          <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(t.smallHwCost)}</td>
+          <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(t.smallHwCost)}</td>
+        </tr>
+      ` : '';
+
+      const customRows = project.enableCustomParts ? project.customParts.map(cp => {
+        const qty = parseFloat(cp.qty) || 0;
+        const price = parseFloat(cp.price) || 0;
+        const lineTotal = round2(qty * price);
+        return `
+          <tr>
+            <td class="py-1.5 pr-3 text-slate-800">${escHtml(cp.name || 'Nestandartinė dalis')}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtNum(qty, 2)} vnt.</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(price)}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('') : '';
+
+      const laborRows = project.labor.map(l => {
+        const q = parseFloat(l.qty) || 0;
+        const r = parseFloat(l.rate) || 0;
+        let lineTotal = 0;
+        let qtyTxt = '1 kompl.';
+        let rateTxt = fmtEur(r);
+        if (l.mode === 'hours') {
+          lineTotal = round2(q * r);
+          qtyTxt = `${fmtNum(q, 1)} val.`;
+        } else if (l.mode === 'fixed') {
+          lineTotal = round2(r);
+        } else if (l.mode === 'percent') {
+          lineTotal = round2(matBaseForLabor * (r / 100));
+          qtyTxt = `${fmtNum(r, 1)} %`;
+          rateTxt = 'nuo medž.';
+        }
+        if (lineTotal <= 0) return '';
+        return `
+          <tr>
+            <td class="py-1.5 pr-3 text-slate-800">${escHtml(l.name)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${qtyTxt}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${rateTxt}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const transportRow = t.transportCost > 0 ? `
+        <tr>
+          <td class="py-1.5 pr-3 text-slate-800">Transportas ir užnešimas</td>
+          <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${project.transport.mode === 'km' ? `${fmtNum(project.transport.qty, 0)} km` : '1 kompl.'}</td>
+          <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEur(project.transport.rate)}</td>
+          <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtEur(t.transportCost)}</td>
+        </tr>
+      ` : '';
+
+      const renderSectionTable = (title, rowsHtml, subtotal) => {
+        if (!rowsHtml) return '';
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between border-b border-slate-300 pb-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700">${title}</div>
+              <div class="text-xs font-bold text-slate-900">Viso: ${fmtEur(subtotal)}</div>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                  <th class="py-1 pr-3">Pavadinimas</th>
+                  <th class="py-1 px-2 text-right">Kiekis</th>
+                  <th class="py-1 px-2 text-right">Vnt. kaina</th>
+                  <th class="py-1 pl-2 text-right">Savikaina</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      const markupLabel = project.pricing.markupMode === 'percent'
+        ? `Antkainis (${project.pricing.markupValue} %)`
+        : 'Antkainis (fiksuotas pelnas)';
+
+      return `
+        <div class="space-y-5 text-slate-900">
+          <div class="flex justify-between items-start gap-4 border-b-2 border-slate-900 pb-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center p-2 shrink-0">
+                <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="butt" stroke-linejoin="miter">
+                  <line x1="41" y1="12" x2="41" y2="88" />
+                  <polyline points="61,14 16,50 61,86" />
+                  <polyline points="85,14 42,50 85,86" />
+                </svg>
+              </div>
+              <div>
+                <div class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider">Vidinė sąmata (MAN — Savikaina ir kaina)</div>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-1">${escHtml(project.title || 'Be pavadinimo')}</h2>
+                <div class="text-xs text-slate-500 mt-0.5">Data: ${escHtml(project.date || getTodayDate())} · Atraižų koef.: ${wastePct} %</div>
+              </div>
+            </div>
+            <div class="text-right text-xs">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Užsakovas</div>
+              <div class="font-bold text-slate-900 text-sm">${escHtml(project.clientName || '—')}</div>
+              <div class="text-slate-600">${escHtml(project.clientContact || '')}</div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${renderSectionTable('1. Plokštės, briaunos ir apdirbimo paslaugos', boardRows + serviceRows, t.totalBoardsAndServices)}
+            ${renderSectionTable('2. Furnitūra ir priedai', hwRows + smallHwRow, t.totalHardware)}
+            ${renderSectionTable('3. Nestandartinės dalys ir metalo darbai', customRows, t.totalCustom)}
+            ${renderSectionTable('4. Darbai ir logistika', laborRows + transportRow, t.totalLaborAndLogistics)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pt-3 border-t-2 border-slate-200">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+              <div class="font-bold uppercase tracking-wider text-slate-500 text-[10px] mb-2">Savikainos suvestinė</div>
+              <div class="flex justify-between text-slate-600">
+                <span>Plokštės ir apdirbimas</span>
+                <span class="font-semibold text-slate-900">${fmtEur(t.totalBoardsAndServices)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Furnitūra ir priedai</span>
+                <span class="font-semibold text-slate-900">${fmtEur(t.totalHardware)}</span>
+              </div>
+              ${project.enableCustomParts ? `
+                <div class="flex justify-between text-slate-600">
+                  <span>Nestandartinės dalys</span>
+                  <span class="font-semibold text-slate-900">${fmtEur(t.totalCustom)}</span>
+                </div>
+              ` : ''}
+              <div class="flex justify-between text-slate-600">
+                <span>Darbai ir logistika</span>
+                <span class="font-semibold text-slate-900">${fmtEur(t.totalLaborAndLogistics)}</span>
+              </div>
+              <div class="pt-2 mt-1 border-t border-slate-300 flex justify-between text-sm font-extrabold text-slate-900">
+                <span>BENDRA SAVIKAINA</span>
+                <span>${fmtEur(t.totalCost)}</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+              <div class="font-bold uppercase tracking-wider text-slate-500 text-[10px] mb-2">Kainodara ir pelnas</div>
+              <div class="flex justify-between text-slate-600">
+                <span>${markupLabel}</span>
+                <span class="font-semibold text-slate-900">+ ${fmtEur(t.markupEur)}</span>
+              </div>
+              ${t.discountEur > 0 ? `
+                <div class="flex justify-between text-amber-700">
+                  <span>Nuolaida klientui</span>
+                  <span class="font-semibold">− ${fmtEur(t.discountEur)}</span>
+                </div>
+              ` : ''}
+              <div class="flex justify-between text-slate-700 font-semibold">
+                <span>Kaina klientui be PVM</span>
+                <span>${fmtEur(t.clientNet)}</span>
+              </div>
+              ${project.applyVat ? `
+                <div class="flex justify-between text-slate-600">
+                  <span>PVM (21 %)</span>
+                  <span>${fmtEur(t.vatAmount)}</span>
+                </div>
+              ` : ''}
+              <div class="pt-1.5 border-t border-slate-300 flex justify-between text-sm font-extrabold text-slate-900">
+                <span>KAINA KLIENTUI ${project.applyVat ? '(SU PVM)' : '(BE PVM)'}</span>
+                <span>${fmtEur(t.clientFinal)}</span>
+              </div>
+              <div class="mt-2 pt-2 border-t border-emerald-200 bg-emerald-50 -mx-4 -mb-4 px-4 py-2.5 rounded-b-xl flex items-center justify-between">
+                <span class="font-bold text-emerald-800">GRYNAS PELNAS</span>
+                <span class="font-extrabold text-emerald-900 text-sm">${fmtEur(t.netProfit)} (${fmtNum(t.marginPercent, 1)} %)</span>
+              </div>
+            </div>
+          </div>
+
+          ${project.notes ? `
+            <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800">Pastabos:</span> ${escHtml(project.notes)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function exportInternalToPDF() {
+      if (typeof html2pdf === 'undefined') {
+        showToast('PDF biblioteka dar kraunasi. Bandomas spausdinimas...', 'info');
+        printInternalReport();
+        return;
+      }
+
+      const btn = document.getElementById('btn-internal-pdf');
+      if (btn) btn.disabled = true;
+      showToast('Generuojamas vidinis A4 PDF (savikaina ir kaina)...', 'info');
+
       try {
-        const ta = document.createElement('textarea');
-        ta.value = lines;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('Pasiūlymas nukopijuotas į iškarpinę!');
-      } catch (e) {
-        showToast('Nepavyko nukopijuoti teksto.', 'error');
+        const container = document.createElement('div');
+        container.style.width = '710px';
+        container.style.padding = '14px';
+        container.style.backgroundColor = '#ffffff';
+        container.style.color = '#0f172a';
+        container.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
+        container.innerHTML = buildInternalReportHTML();
+
+        const safeTitle = (project.title || 'baldu_samata')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'baldu_samata';
+        const filename = `${safeTitle}_MAN_savikaina_${project.date || getTodayDate()}.pdf`;
+
+        const opt = {
+          margin: [10, 10, 10, 10],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        await html2pdf().set(opt).from(container).save();
+        showToast('Vidinė sąmata (PDF) sėkmingai atsisiųsta!');
+      } catch (err) {
+        console.error('Vidinio PDF eksportavimo klaida:', err);
+        showToast('Nepavyko sugeneruoti PDF failo.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function printInternalReport() {
+      document.getElementById('print-only-proposal').innerHTML = buildInternalReportHTML();
+      window.print();
+    }
+
+    function copyInternalReportText() {
+      const t = calculateTotals();
+      const lines = [
+        `VIDINĖ SĄMATA (MAN): ${project.title || 'Be pavadinimo'}`,
+        `Data: ${project.date || getTodayDate()}${project.clientName ? ` | Klientas: ${project.clientName}` : ''}`,
+        `----------------------------------------`,
+        `SAVIKAINA:`,
+        `• Plokštės ir apdirbimas: ${fmtEur(t.totalBoardsAndServices)}`,
+        `• Furnitūra ir priedai: ${fmtEur(t.totalHardware)}`,
+        project.enableCustomParts ? `• Nestandartinės dalys: ${fmtEur(t.totalCustom)}` : null,
+        `• Darbai ir logistika: ${fmtEur(t.totalLaborAndLogistics)}`,
+        `BENDRA SAVIKAINA: ${fmtEur(t.totalCost)}`,
+        `----------------------------------------`,
+        `KAINA KLIENTUI:`,
+        `• Antkainis: +${fmtEur(t.markupEur)}`,
+        t.discountEur > 0 ? `• Nuolaida klientui: -${fmtEur(t.discountEur)}` : null,
+        `• Kaina be PVM: ${fmtEur(t.clientNet)}`,
+        project.applyVat ? `• PVM (21 %): ${fmtEur(t.vatAmount)}` : null,
+        `GALUTINĖ KAINA KLIENTUI: ${fmtEur(t.clientFinal)} (${project.applyVat ? 'su 21 % PVM' : 'be PVM'})`,
+        `----------------------------------------`,
+        `GRYNAS PELNAS: ${fmtEur(t.netProfit)} (Marža: ${fmtNum(t.marginPercent, 1)} %)`
+      ].filter(Boolean).join('\n');
+
+      copyTextToClipboard(lines, 'Vidinė sąmata (savikaina ir kaina) nukopijuota!', 'Nepavyko nukopijuoti teksto.');
+    }
+
+    function exportInternalCSV() {
+      try {
+        const t = calculateTotals();
+        const wastePct = parseFloat(project.boardWastePercent) || 0;
+        const wasteMult = 1 + (wastePct / 100);
+        const matBaseForLabor = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
+
+        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const csvNum = (num) => String(round2(num).toFixed(2)).replace('.', ',');
+
+        const rows = [
+          ['Projektas', project.title || 'Be pavadinimo', 'Data', project.date || getTodayDate(), 'Klientas', project.clientName || ''],
+          [],
+          ['Kategorija', 'Pavadinimas', 'Kiekis', 'Mato vnt.', 'Vnt. kaina (€)', 'Savikaina (€)']
+        ];
+
+        project.boards.forEach(b => {
+          const qty = parseFloat(b.qty) || 0;
+          const price = parseFloat(b.pricePerUnit) || 0;
+          const unitLbl = b.unitType === 'sheets' ? 'lap.' : b.unitType === 'm' ? 'm' : 'm²';
+          const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
+          rows.push(['Plokštės ir briaunos', b.name || '', csvNum(qty), unitLbl, csvNum(price), csvNum(lineTotal)]);
+        });
+
+        project.services.forEach(s => {
+          const qty = parseFloat(s.qty) || 0;
+          const price = parseFloat(s.price) || 0;
+          if (qty === 0 && price === 0) return;
+          rows.push(['Apdirbimo paslaugos', s.name || '', csvNum(qty), s.unit || 'vnt.', csvNum(price), csvNum(qty * price)]);
+        });
+
+        project.hardware.forEach(h => {
+          const qty = parseFloat(h.qty) || 0;
+          const price = parseFloat(h.price) || 0;
+          rows.push(['Furnitūra', h.name || '', csvNum(qty), 'vnt.', csvNum(price), csvNum(qty * price)]);
+        });
+
+        if (t.smallHwCost > 0) {
+          rows.push(['Furnitūra', 'Smulki furnitūra', '1', 'kompl.', csvNum(t.smallHwCost), csvNum(t.smallHwCost)]);
+        }
+
+        if (project.enableCustomParts) {
+          project.customParts.forEach(cp => {
+            const qty = parseFloat(cp.qty) || 0;
+            const price = parseFloat(cp.price) || 0;
+            rows.push(['Nestandartinės dalys', cp.name || '', csvNum(qty), 'vnt.', csvNum(price), csvNum(qty * price)]);
+          });
+        }
+
+        project.labor.forEach(l => {
+          const q = parseFloat(l.qty) || 0;
+          const r = parseFloat(l.rate) || 0;
+          let lineTotal = 0;
+          let unitLbl = 'kompl.';
+          let qtyVal = 1;
+          if (l.mode === 'hours') { lineTotal = round2(q * r); unitLbl = 'val.'; qtyVal = q; }
+          else if (l.mode === 'fixed') { lineTotal = round2(r); }
+          else if (l.mode === 'percent') { lineTotal = round2(matBaseForLabor * (r / 100)); unitLbl = '%'; qtyVal = r; }
+          if (lineTotal <= 0) return;
+          rows.push(['Darbai', l.name || '', csvNum(qtyVal), unitLbl, csvNum(r), csvNum(lineTotal)]);
+        });
+
+        if (t.transportCost > 0) {
+          rows.push([
+            'Logistika',
+            'Transportas ir užnešimas',
+            csvNum(project.transport.mode === 'km' ? project.transport.qty : 1),
+            project.transport.mode === 'km' ? 'km' : 'kompl.',
+            csvNum(project.transport.rate),
+            csvNum(t.transportCost)
+          ]);
+        }
+
+        rows.push([]);
+        rows.push(['SUVESTINĖ', '', '', '', '', 'Suma (€)']);
+        rows.push(['Savikaina', 'Plokštės ir apdirbimas', '', '', '', csvNum(t.totalBoardsAndServices)]);
+        rows.push(['Savikaina', 'Furnitūra ir priedai', '', '', '', csvNum(t.totalHardware)]);
+        if (project.enableCustomParts) {
+          rows.push(['Savikaina', 'Nestandartinės dalys', '', '', '', csvNum(t.totalCustom)]);
+        }
+        rows.push(['Savikaina', 'Darbai ir logistika', '', '', '', csvNum(t.totalLaborAndLogistics)]);
+        rows.push(['BENDRA SAVIKAINA', '', '', '', '', csvNum(t.totalCost)]);
+        rows.push(['Kainodara', 'Antkainis', '', '', '', csvNum(t.markupEur)]);
+        if (t.discountEur > 0) {
+          rows.push(['Kainodara', 'Nuolaida klientui', '', '', '', '-' + csvNum(t.discountEur)]);
+        }
+        rows.push(['Kainodara', 'Kaina klientui be PVM', '', '', '', csvNum(t.clientNet)]);
+        if (project.applyVat) {
+          rows.push(['Kainodara', 'PVM (21 %)', '', '', '', csvNum(t.vatAmount)]);
+        }
+        rows.push(['GALUTINĖ KAINA KLIENTUI', project.applyVat ? 'Su 21 % PVM' : 'Be PVM', '', '', '', csvNum(t.clientFinal)]);
+        rows.push(['GRYNAS PELNAS', `Marža: ${fmtNum(t.marginPercent, 1)} %`, '', '', '', csvNum(t.netProfit)]);
+
+        const csvContent = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+        const safeTitle = (project.title || 'baldu_samata')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'baldu_samata';
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeTitle}_MAN_savikaina_${project.date || getTodayDate()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Excel / CSV lentelė sėkmingai atsisiųsta!');
+      } catch (err) {
+        console.error('CSV eksportavimo klaida:', err);
+        showToast('Nepavyko eksportuoti CSV failo.', 'error');
       }
     }
 
@@ -2493,7 +3383,6 @@
       const safeW = Math.max(100, wMm);
       const safeH = Math.max(100, hMm);
 
-      // Proporcingas tilpimas į 260×250 SVG langą (paliekant vietos matmenims dešinėje ir apačioje)
       const maxDrawW = 165;
       const maxDrawH = 185;
       const scale = Math.min(maxDrawW / safeW, maxDrawH / safeH);
@@ -2508,7 +3397,6 @@
       const innerW = Math.max(10, drawW - thick * 2);
       const innerH = Math.max(10, drawH - thick * 2);
 
-      // Lentynos (tolygiai išdėstytos viduje)
       let shelvesSvg = '';
       if (shelves > 0) {
         for (let i = 1; i <= shelves; i++) {
@@ -2517,7 +3405,6 @@
         }
       }
 
-      // Fasadai (mėlynas punktyras + durelių tarpas + lankstų taškai)
       let facadesSvg = '';
       if (incFacades && doors > 0) {
         const pad = 2;
@@ -2526,10 +3413,8 @@
         const fw = drawW - pad * 2;
         const fh = drawH - pad * 2;
 
-        // Išorinis fasadų kontūras
         facadesSvg += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="4 3" />`;
 
-        // Durelių skiriamosios linijos
         const doorW = fw / doors;
         for (let d = 1; d < doors; d++) {
           const dx = fx + doorW * d;
@@ -2537,7 +3422,6 @@
           facadesSvg += `<line x1="${(dx + 1.5).toFixed(1)}" y1="${fy}" x2="${(dx + 1.5).toFixed(1)}" y2="${fy + fh}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" />`;
         }
 
-        // Lankstų taškai
         const hPerDoor = lastCabinetCalc.hingesPerDoor || 2;
         const drawHingeDotsAtX = (cx) => {
           const marginY = Math.min(18, fh * 0.14);
@@ -2552,7 +3436,6 @@
         if (doors === 1) {
           drawHingeDotsAtX(fx + 5);
         } else {
-          // Kraštinės durelės turi lankstus išorėje, vidurinės – kairėje savo pusėje
           for (let d = 0; d < doors; d++) {
             const isRightmost = d === doors - 1;
             const hx = isRightmost ? (fx + fw - 5) : (fx + doorW * d + 5);
@@ -2562,20 +3445,14 @@
       }
 
       svg.innerHTML = `
-        <!-- Korpuso fonas (vidus) -->
         <rect x="${x}" y="${y}" width="${drawW}" height="${drawH}" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
-        <!-- Šonai, viršus, apačia (plokštės storis) -->
         <rect x="${x}" y="${y}" width="${thick}" height="${drawH}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
         <rect x="${x + drawW - thick}" y="${y}" width="${thick}" height="${drawH}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
         <rect x="${innerX}" y="${y}" width="${innerW}" height="${thick}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
         <rect x="${innerX}" y="${y + drawH - thick}" width="${innerW}" height="${thick}" fill="#e6c896" stroke="#7c5d33" stroke-width="0.9" />
-        <!-- Lentynos -->
         ${shelvesSvg}
-        <!-- Fasadai ir lankstai -->
         ${facadesSvg}
-        <!-- Išorinis kontūras -->
         <rect x="${x}" y="${y}" width="${drawW}" height="${drawH}" fill="none" stroke="#1e293b" stroke-width="1.3" />
-        <!-- Matmenys -->
         <text x="${x + drawW / 2}" y="${y + drawH + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${Math.round(safeW)} mm</text>
         <text x="${x + drawW + 10}" y="${y + drawH / 2 + 4}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${Math.round(safeH)} mm</text>
       `;
@@ -2604,12 +3481,10 @@
       const facades = incFacades && doors > 0 ? round2(w * h) : 0;
       const hdf = incHdf ? round2(w * h) : 0;
 
-      // Priekinės korpuso briaunos + lentynų priekis + durelių perimetras
       const corpusFrontEdge = 2 * h + 2 * innerW + shelves * innerW;
       const doorsEdge = (incFacades && doors > 0) ? (2 * h * doors + 2 * w) : 0;
       const edge = round2(corpusFrontEdge + doorsEdge);
 
-      // Rekomenduojami lankstai pagal durelių aukštį
       let hingesPerDoor = 2;
       if (h > 1.0 && h <= 1.6) hingesPerDoor = 3;
       else if (h > 1.6 && h <= 2.1) hingesPerDoor = 4;
@@ -2629,14 +3504,12 @@
       const hingesSub = document.getElementById('res-hinges-sub');
       if (hingesSub) hingesSub.textContent = hinges > 0 ? `po ${hingesPerDoor} vnt. durelėms` : 'be durelių';
 
-      // Informacinė pastaba su aktyvaus projekto atraižų %
       const wastePct = parseFloat(project?.boardWastePercent) || 0;
       const infoNote = document.getElementById('calc-info-note');
       if (infoNote) {
         infoNote.textContent = `Preliminarūs kiekiai be atraižų — sąmatoje plokštėms automatiškai pritaikomas ${wastePct} % atraižų koeficientas. Lentynos skaičiuojamos 20 mm seklesnės už korpusą.`;
       }
 
-      // Preliminari medžiagų savikaina pagal pasirinktas prekes iš kainyno
       const corpusItem = catalog.find(c => c.id === document.getElementById('calc-mat-corpus')?.value);
       const facadeItem = catalog.find(c => c.id === document.getElementById('calc-mat-facade')?.value);
       const hdfItem = catalog.find(c => c.id === document.getElementById('calc-mat-hdf')?.value);
@@ -2780,7 +3653,6 @@
       const categories = getAllCategories();
       const suppliers = getAllSuppliers();
 
-      // 1. Filtras: kategorijos (be 'service', nes paslaugos turi atskirą sub-skiltį)
       const catFilterEl = document.getElementById('cat-filter-category');
       if (catFilterEl) {
         const prev = catFilterEl.value || 'all';
@@ -2789,7 +3661,6 @@
         catFilterEl.value = Array.from(catFilterEl.options).some(o => o.value === prev) ? prev : 'all';
       }
 
-      // 2. Filtrai: tiekėjai (medžiagų ir apdirbimo paslaugų lentelėse)
       ['cat-filter-supplier', 'srv-cat-filter-supplier'].forEach(elId => {
         const el = document.getElementById(elId);
         if (!el) return;
@@ -2799,7 +3670,6 @@
         el.value = Array.from(el.options).some(o => o.value === prev) ? prev : 'all';
       });
 
-      // 3. Modalo pasirinkimas: kategorijos
       const modalCatEl = document.getElementById('new-cat-category');
       if (modalCatEl) {
         const prev = modalCatEl.value || 'board';
@@ -2810,7 +3680,6 @@
         }
       }
 
-      // 4. Modalo pasirinkimas: tiekėjai
       const modalSupEl = document.getElementById('new-cat-supplier');
       if (modalSupEl) {
         const prev = modalSupEl.value || 'Ulmas';
@@ -2907,8 +3776,8 @@
     function renderCatalogTable() {
       const tbody = document.getElementById('catalog-table-body');
       const search = (document.getElementById('cat-search').value || '').toLowerCase();
-      const catFilter = document.getElementById('cat-filter-category').value;
-      const supFilter = document.getElementById('cat-filter-supplier').value;
+      const catFilter = document.getElementById('cat-filter-category').value || 'all';
+      const supFilter = document.getElementById('cat-filter-supplier').value || 'all';
 
       const items = catalog.filter(item => {
         if (item.category === 'service') return false;
@@ -2949,7 +3818,7 @@
     function renderServiceTemplatesTable() {
       const tbody = document.getElementById('service-templates-table-body');
       const search = (document.getElementById('srv-cat-search').value || '').toLowerCase();
-      const supFilter = document.getElementById('srv-cat-filter-supplier').value;
+      const supFilter = document.getElementById('srv-cat-filter-supplier').value || 'all';
 
       const items = catalog.filter(item => {
         if (item.category !== 'service') return false;
@@ -3034,7 +3903,6 @@
       showToast(`„${item.name}“ pridėta į aktyvią sąmatą!`);
     }
 
-    // --- MODALAS: PASIRINKTI IŠ KAINYNO ---
     function openCatalogModal(type) {
       pickerTargetType = type;
       const titles = {
@@ -3087,7 +3955,6 @@
       closeCatalogModal();
     }
 
-    // --- MODALAS: NAUJA ARBA REDAGUOJAMA KAINYNO PREKĖ / PASLAUGA ---
     function openNewCatalogItemModal(defaultCat = 'board') {
       editingCatalogItemId = null;
       populateCategoryAndSupplierDropdowns();
@@ -3134,7 +4001,6 @@
       const rawUrl = document.getElementById('new-cat-url').value.trim();
       const url = normalizeUrl(rawUrl);
 
-      // Jei vartotojas įvedė naują kategoriją arba tiekėją laukelyje, bet nepaspaudė „Pridėti“ – užregistruojame automatiškai
       const customCatBox = document.getElementById('inline-add-category');
       const customCatInput = document.getElementById('new-custom-category-input');
       let category = document.getElementById('new-cat-category').value;
@@ -3197,96 +4063,6 @@
     }
 
     // =========================================================================
-    // 11. PROJEKTŲ ISTORIJA
-    // =========================================================================
-    function saveCurrentProject() {
-      const idx = projects.findIndex(p => p.id === project.id);
-      const copy = JSON.parse(JSON.stringify(project));
-      if (idx >= 0) {
-        projects[idx] = copy;
-      } else {
-        projects.unshift(copy);
-      }
-      persistProjects();
-      persistCurrent();
-      showToast('Projektas išsaugotas projektų sąraše!');
-      if (currentTab === 'projektai') renderProjectsGrid();
-    }
-
-    function createNewBlankProject() {
-      project = createBlankProject();
-      persistCurrent();
-      populateProjectInputs();
-      showToast('Sukurtas naujas tuščias projektas.');
-      switchTab('samata');
-    }
-
-    function renderProjectsGrid() {
-      const grid = document.getElementById('projects-grid');
-      if (projects.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400">Išsaugotų projektų dar nėra.</div>`;
-        return;
-      }
-
-      grid.innerHTML = projects.map(p => {
-        const t = calculateTotals(p);
-        const isCurrent = p.id === project.id;
-        return `
-          <div class="p-4 rounded-2xl border ${isCurrent ? 'border-blue-400 bg-blue-50/30 ring-2 ring-blue-100' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-4 shadow-sm">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-slate-900 leading-snug">${escHtml(p.title || 'Be pavadinimo')}</h3>
-                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold shrink-0">Aktyvus</span>' : ''}
-              </div>
-              <div class="text-xs text-slate-500 mt-1">${escHtml(p.clientName || 'Nenurodytas klientas')} · ${escHtml(p.date || '')}</div>
-              <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs">
-                <span class="text-slate-500">Savikaina: <strong class="text-slate-700">${fmtEur(t.totalCost)}</strong></span>
-                <span class="text-slate-500">Klientui: <strong class="text-slate-900">${fmtEur(t.clientFinal)}</strong></span>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="loadProjectById('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Atidaryti</button>
-              <button onclick="duplicateProjectById('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Dubliuoti</button>
-              <button onclick="deleteProjectById('${p.id}')" title="Ištrinti" class="py-2 px-2.5 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function loadProjectById(id) {
-      const found = projects.find(p => p.id === id);
-      if (!found) return;
-      project = JSON.parse(JSON.stringify(found));
-      persistCurrent();
-      populateProjectInputs();
-      showToast(`Įkeltas projektas „${project.title}“`);
-      switchTab('samata');
-    }
-
-    function duplicateProjectById(id) {
-      const found = projects.find(p => p.id === id);
-      if (!found) return;
-      const dup = JSON.parse(JSON.stringify(found));
-      dup.id = 'proj_' + Date.now();
-      dup.title = (dup.title || 'Projektas') + ' (kopija)';
-      dup.date = getTodayDate();
-      projects.unshift(dup);
-      persistProjects();
-      renderProjectsGrid();
-      showToast('Projektas dubliuotas!');
-    }
-
-    function deleteProjectById(id) {
-      projects = projects.filter(p => p.id !== id);
-      persistProjects();
-      renderProjectsGrid();
-      showToast('Projektas pašalintas.', 'info');
-    }
-
-    // =========================================================================
-    // 12. PALEIDIMAS (INIT)
-    // =========================================================================
     // 11. PROJEKTŲ ISTORIJA IR ATSARGINĖ KOPIJA (.JSON / KODAS)
     // =========================================================================
     function saveCurrentProject() {
@@ -3298,16 +4074,25 @@
 
       const existed = isCurrentProjectSaved();
       syncCurrentIntoProjects(true);
-      const savedProjOk = persistProjects();
-      const savedCurrOk = persistCurrent();
+      const savedProjOk = persistProjects(true);
+      const savedCurrOk = persistCurrent(true);
       updateProjectsCountBadges();
 
-      if (savedProjOk && savedCurrOk) {
+      if (cloudConfig.url && cloudConfig.autoSync && cloudState.status !== 'empty') {
+        if (cloudPushTimer) {
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = null;
+        }
+        pushToCloud({ silent: true }).then((ok) => {
+          if (ok) showToast(`Projektas „${project.title}“ išsaugotas ir sinchronizuotas!`);
+          else showToast(`Projektas „${project.title}“ išsaugotas tik šiame įrenginyje.`, 'info');
+        });
+      } else if (savedProjOk && savedCurrOk) {
         const msg = existed
           ? `Projektas „${project.title}“ atnaujintas!`
           : `Naujas projektas „${project.title}“ išsaugotas!`;
         if (isEmbeddedContext) {
-          showToast(msg + ' Kad „Google Sites“ neprarastų, atsisiųskite kopiją (.json)!', 'info');
+          showToast(msg + ' Kad neprarastumėte, prijunkite „Google Sheets“ arba atsisiųskite kopiją (.json).', 'info');
         } else {
           showToast(msg);
         }
@@ -3330,18 +4115,22 @@
 
       project = newCopy;
       projects.unshift(JSON.parse(JSON.stringify(project)));
-      const savedProjOk = persistProjects();
-      const savedCurrOk = persistCurrent();
+      const savedProjOk = persistProjects(true);
+      const savedCurrOk = persistCurrent(true);
       populateProjectInputs();
       updateProjectsCountBadges();
 
-      if (savedProjOk && savedCurrOk) {
-        const msg = `Išsaugotas naujas projektas „${project.title}“!`;
-        if (isEmbeddedContext) {
-          showToast(msg + ' Kad „Google Sites“ neprarastų, atsisiųskite kopiją (.json)!', 'info');
-        } else {
-          showToast(msg);
+      if (cloudConfig.url && cloudConfig.autoSync && cloudState.status !== 'empty') {
+        if (cloudPushTimer) {
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = null;
         }
+        pushToCloud({ silent: true }).then((ok) => {
+          if (ok) showToast(`Išsaugotas naujas projektas „${project.title}“ ir sinchronizuotas!`);
+          else showToast(`Išsaugotas naujas projektas „${project.title}“ (tik šiame įrenginyje).`, 'info');
+        });
+      } else if (savedProjOk && savedCurrOk) {
+        showToast(`Išsaugotas naujas projektas „${project.title}“!`);
       } else {
         showToast('Naršyklė blokuoja saugojimą — atidarau atsarginės kopijos langą.', 'error');
         openBackupModal();
@@ -3351,7 +4140,7 @@
 
     function createNewBlankProject() {
       project = createBlankProject();
-      persistCurrent();
+      persistCurrent(true);
       populateProjectInputs();
       updateProjectsCountBadges();
       showToast('Paruoštas naujas tuščias projektas. Užpildykite ir spauskite „Išsaugoti“.', 'info');
@@ -3371,7 +4160,7 @@
       projects = [];
       project = createBlankProject();
       persistProjects();
-      persistCurrent();
+      persistCurrent(true);
       populateProjectInputs();
       updateProjectsCountBadges();
       renderProjectsGrid();
@@ -3391,8 +4180,8 @@
               <button onclick="saveCurrentProject()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
                 Išsaugoti dabartinę sąmatą
               </button>
-              <button onclick="switchTab('samata')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-                Grįžti į sąmatą
+              <button onclick="openCloudModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                ☁ Prijungti Google Sheets
               </button>
             </div>
           </div>
@@ -3431,7 +4220,7 @@
       const found = projects.find(p => p.id === id);
       if (!found) return;
       project = normalizeProject(JSON.parse(JSON.stringify(found)));
-      persistCurrent();
+      persistCurrent(true);
       populateProjectInputs();
       showToast(`Įkeltas projektas „${project.title || 'Be pavadinimo'}“`);
       switchTab('samata');
@@ -3461,7 +4250,7 @@
         } else {
           project = createBlankProject();
         }
-        persistCurrent();
+        persistCurrent(true);
         populateProjectInputs();
       }
       updateProjectsCountBadges();
@@ -3613,7 +4402,6 @@
           throw new Error('Netinkamas duomenų formatas');
         }
 
-        // Atvejis 1: atskirai eksportuotas vienas projektas
         if (parsed.type === 'single_project' && parsed.project) {
           const importedProj = normalizeProject(parsed.project);
           const existingIdx = projects.findIndex(p => p.id === importedProj.id);
@@ -3624,7 +4412,7 @@
           }
           project = importedProj;
           persistProjects();
-          persistCurrent();
+          persistCurrent(true);
           hasUnsavedBackup = false;
           populateProjectInputs();
           updateProjectsCountBadges();
@@ -3636,7 +4424,6 @@
           return;
         }
 
-        // Atvejis 2: pilna atsarginė kopija (projektai + kainynas)
         if (Array.isArray(parsed.projects) || Array.isArray(parsed.catalog)) {
           if (Array.isArray(parsed.catalog)) {
             catalog = parsed.catalog;
@@ -3660,10 +4447,11 @@
             project = projects[0] ? normalizeProject(JSON.parse(JSON.stringify(projects[0]))) : createBlankProject();
           }
 
-          persistCatalog();
-          persistCustomMeta();
-          persistProjects();
-          persistCurrent();
+          persistCatalog(true);
+          persistCustomMeta(true);
+          persistProjects(true);
+          persistCurrent(true);
+          scheduleCloudPush();
           hasUnsavedBackup = false;
           populateProjectInputs();
           populateCategoryAndSupplierDropdowns();
@@ -3678,13 +4466,12 @@
           return;
         }
 
-        // Atvejis 3: tiesioginis vieno projekto objektas
         if (parsed.title !== undefined && Array.isArray(parsed.boards)) {
           const importedProj = normalizeProject(parsed);
           project = importedProj;
           syncCurrentIntoProjects(true);
           persistProjects();
-          persistCurrent();
+          persistCurrent(true);
           hasUnsavedBackup = false;
           populateProjectInputs();
           updateProjectsCountBadges();
@@ -3706,8 +4493,18 @@
     // =========================================================================
     // 12. PALEIDIMAS (INIT)
     // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCloudModal();
+        closeBackupModal();
+        closeCatalogModal();
+        closeNewCatalogModal();
+        closeClearAllProjectsModal();
+      }
+    });
+
     window.addEventListener('beforeunload', (e) => {
-      if ((isEmbeddedContext || !storageAvailable) && hasUnsavedBackup) {
+      if (!cloudConfig.url && (isEmbeddedContext || !storageAvailable) && hasUnsavedBackup) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -3724,7 +4521,13 @@
       switchTab('samata');
       updateServiceTemplatesCount();
       updateProjectsCountBadges();
-      updateStorageStatusUI(storageAvailable);
+
+      if (cloudConfig.url && cloudConfig.autoSync) {
+        pullFromCloud({ silent: true });
+      } else {
+        initialCloudCheckDone = true;
+        updateStorageStatusUI(storageAvailable);
+      }
     });
   </script>
 </body>

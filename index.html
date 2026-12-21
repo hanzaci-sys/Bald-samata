@@ -1370,8 +1370,12 @@
           statusBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed';
           statusBox.innerHTML = `<strong>Ryšys veikia, bet lentelė dar tuščia.</strong> ${escHtml(cloudState.message || 'Paspauskite „↑ Išsiųsti į Google Sheets“, kad įkeltumėte esamus duomenis.')}`;
         } else if (cloudState.status === 'error') {
+          const testUrl = buildCloudTestUrl();
+          const testLinkHtml = testUrl
+            ? `<div class="mt-2"><a href="${escHtml(testUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-red-800 underline hover:text-red-950">↗ Atidaryti nuorodą naujame skirtuke (patikrinti)</a></div>`
+            : '';
           statusBox.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 leading-relaxed';
-          statusBox.innerHTML = `<strong>Sinchronizavimo klaida:</strong> ${escHtml(cloudState.message || 'Nepavyko prisijungti.')}${lastTxt}`;
+          statusBox.innerHTML = `<strong>Sinchronizavimo klaida:</strong> ${escHtml(cloudState.message || 'Nepavyko prisijungti.')}${lastTxt}${testLinkHtml}`;
         } else {
           statusBox.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed';
           statusBox.innerHTML = `Nuoroda išsaugota. Spauskite <strong>„↓ Patikrinti ir atsisiųsti“</strong> arba <strong>„↑ Išsiųsti į Google Sheets“</strong>.${lastTxt}`;
@@ -1668,7 +1672,11 @@
     }
 
     function readAndValidateCloudInputs() {
-      const url = (document.getElementById('cloud-url-input').value || '').trim();
+      const urlInput = document.getElementById('cloud-url-input');
+      const rawUrl = (urlInput.value || '').replace(/\s+/g, '');
+      // Jei nuorodoje yra /macros/u/0/s/, paverčiame į universalų /macros/s/ formatą
+      const url = rawUrl.replace(/\/macros\/u\/\d+\/s\//i, '/macros/s/');
+      if (urlInput && urlInput.value !== url) urlInput.value = url;
       const pin = (document.getElementById('cloud-pin-input').value || '').trim();
       const autoSync = !!document.getElementById('cloud-autosync-toggle').checked;
 
@@ -1678,6 +1686,44 @@
         showToast('Įklijuokite Google Apps Script nuorodą.', 'error');
         return null;
       }
+      if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(url) && !/^https:\/\//i.test(url)) {
+        cloudState = { status: 'error', message: 'Nuoroda turi prasidėti https://script.google.com/macros/s/...' };
+        updateStorageStatusUI(storageAvailable);
+        showToast('Neteisingas nuorodos formatas.', 'error');
+        return null;
+      }
+      if (/\/dev(\?|$)/i.test(url)) {
+        cloudState = { status: 'error', message: 'Įklijavote testinę „/dev“ nuorodą. Reikalinga vieša diegimo nuoroda, kuri baigiasi „/exec“.' };
+        updateStorageStatusUI(storageAvailable);
+        showToast('Nuoroda turi baigtis /exec (ne /dev).', 'error');
+        return null;
+      }
+
+      cloudConfig.url = url;
+      cloudConfig.pin = pin;
+      cloudConfig.autoSync = autoSync;
+      saveCloudConfig();
+      return { url, pin, autoSync };
+    }
+
+    function buildCloudTestUrl() {
+      const url = (cloudConfig.url || '').trim();
+      if (!/^https:\/\//i.test(url)) return '';
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}pin=${encodeURIComponent(cloudConfig.pin || '')}`;
+    }
+
+    function formatCloudNetworkError(err) {
+      const rawMsg = err && err.message ? String(err.message) : '';
+      const isNetworkErr = /networkerror|failed to fetch|load failed|cors/i.test(rawMsg);
+      if (!isNetworkErr) {
+        return rawMsg || 'Nepavyko prisijungti prie Google Sheets.';
+      }
+      if (isEmbeddedContext) {
+        return 'Šis įterptas langas (pvz., „Gemini“ peržiūra arba „Google Sites“) blokuoja ryšį su „Google Sheets“. Atidarykite programėlę tiesiogiai per savo „GitHub Pages“ nuorodą.';
+      }
+      return 'Naršyklė užblokavo ryšį su „Google Sheets“ (CORS / tinklo klaida). Dažniausios priežastys: 1) „Apps Script“ diegime prie „Who has access“ nepasirinkta tiksliai „Anyone“ (pvz., palikta „Only myself“ arba „Anyone with Google account“), 2) įjungtas VPN, reklamos blokatorius arba „Firefox“ apsauga nuo sekimo, blokuojanti script.googleusercontent.com.';
+    }
       if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(url) && !/^https:\/\//i.test(url)) {
         cloudState = { status: 'error', message: 'Nuoroda turi prasidėti https://script.google.com/macros/s/...' };
         updateStorageStatusUI(storageAvailable);
@@ -1756,134 +1802,11 @@
       try {
         const sep = cloudConfig.url.includes('?') ? '&' : '?';
         const reqUrl = `${cloudConfig.url}${sep}pin=${encodeURIComponent(cloudConfig.pin || '')}&_t=${Date.now()}`;
-        const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
-        if (!res.ok) {
-          throw new Error(`Serverio klaida (${res.status}). Patikrinkite, ar prieiga nustatyta „Bet kas (Anyone)“.`);
-        }
-
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (e) {
-          throw new Error('Gautas ne JSON atsakymas — patikrinkite, ar nuoroda baigiasi /exec ir ar pasirinkta „Bet kas (Anyone)“.');
-        }
-
-        if (!data || data.ok === false) {
-          throw new Error((data && data.error) || 'Nepavyko nuskaityti duomenų.');
-        }
-
-        const isEmpty = !!data.isEmpty || (
-          (!Array.isArray(data.projects) || data.projects.length === 0) &&
-          (!Array.isArray(data.catalog) || data.catalog.length === 0) &&
-          !data.updatedAt
-        );
-
-        if (isEmpty) {
-          cloudState = {
-            status: 'empty',
-            message: 'Ryšys veikia! Kadangi lentelė tuščia, spauskite „↑ Išsiųsti į Google Sheets“, kad įkeltumėte esamus duomenis.'
-          };
-          if (!silent) showToast('Ryšys veikia! Lentelė dar tuščia — spauskite „Išsiųsti“.', 'info');
-          return true;
-        }
-
-        // Taikome duomenis iš Google Sheets
-        isApplyingRemoteState = true;
-        try {
-          if (Array.isArray(data.catalog) && data.catalog.length > 0) {
-            catalog = data.catalog;
-          }
-          if (Array.isArray(data.customCategories)) {
-            customCategories = data.customCategories;
-          }
-          if (Array.isArray(data.customSuppliers)) {
-            customSuppliers = data.customSuppliers;
-          }
-          if (Array.isArray(data.projects)) {
-            projects = data.projects.map(normalizeProject);
-          }
-
-          // Parenkame aktyvų projektą
-          const currentId = project ? project.id : null;
-          let matched = currentId ? projects.find(p => p.id === currentId) : null;
-          if (!matched && data.currentProjectId) {
-            matched = projects.find(p => p.id === data.currentProjectId);
-          }
-          if (!matched && projects.length > 0 && (!project || (!project.title && project.boards.length === 0 && project.hardware.length === 0))) {
-            matched = projects[0];
-          }
-          if (matched) {
-            project = normalizeProject(JSON.parse(JSON.stringify(matched)));
-          }
-
-          persistCatalog(true);
-          persistCustomMeta(true);
-          persistProjects(true);
-          persistCurrent(true);
-
-          populateCategoryAndSupplierDropdowns();
-          populateCabinetMaterialDropdowns();
-          populateProjectInputs();
-          renderCatalogTable();
-          renderServiceTemplatesTable();
-          renderProjectsGrid();
-          updateServiceTemplatesCount();
-          updateProjectsCountBadges();
-        } finally {
-          isApplyingRemoteState = false;
-        }
-
-        cloudConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
-        saveCloudConfig();
-        cloudState = {
-          status: 'synced',
-          message: `Atsisiųsta: ${projects.length} proj. ir ${catalog.length} kainyno įrašai.`
-        };
-        if (!silent) showToast(`Atsisiųsta iš Google Sheets (${projects.length} proj., ${catalog.length} įraš.)!`);
-        return true;
-      } catch (err) {
-        console.error('Google Sheets GET klaida:', err);
-        const msg = err && err.message ? err.message : 'Nepavyko prisijungti prie Google Sheets.';
-        cloudState = { status: 'error', message: msg };
-        if (!silent) showToast('Klaida: ' + msg, 'error');
-        return false;
-      } finally {
-        cloudPullInFlight = false;
-        initialCloudCheckDone = true;
-        setCloudButtonsDisabled(false);
-        updateStorageStatusUI(storageAvailable);
-      }
-    }
-
-    async function pushToCloud({ silent = false } = {}) {
-      if (!cloudConfig.url) return false;
-      if (cloudPushInFlight) {
-        cloudPushQueued = true;
-        return false;
-      }
-
-      cloudPushInFlight = true;
-      if (!silent) setCloudButtonsDisabled(true);
-      cloudState = { status: 'syncing', message: 'Siunčiama į Google Sheets...' };
-      updateStorageStatusUI(storageAvailable);
-
-      try {
-        syncCurrentIntoProjects(false);
-        const payload = {
-          pin: cloudConfig.pin || '',
-          projects,
-          catalog,
-          customCategories,
-          customSuppliers,
-          currentProjectId: project ? project.id : null
-        };
-
-        // Naudojame text/plain, kad išvengtume CORS OPTIONS užklausos su Google Apps Script
-        const res = await fetch(cloudConfig.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
+        const res = await fetch(reqUrl, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          cache: 'no-store',
           redirect: 'follow'
         });
 
@@ -1913,10 +1836,10 @@
         if (!silent) showToast(`Išsiųsta į Google Sheets (${projects.length} proj., ${catalog.length} įraš.)!`);
         return true;
       } catch (err) {
-        console.error('Google Sheets POST klaida:', err);
-        const msg = err && err.message ? err.message : 'Nepavyko įrašyti į Google Sheets.';
+        console.error('Google Sheets GET klaida:', err);
+        const msg = formatCloudNetworkError(err);
         cloudState = { status: 'error', message: msg };
-        if (!silent) showToast('Klaida siunčiant: ' + msg, 'error');
+        if (!silent) showToast('Klaida: ' + msg, 'error');
         return false;
       } finally {
         cloudPushInFlight = false;
@@ -1976,14 +1899,14 @@
         smallHwCost = round2((boardsOnlyCost + hardwareBaseCost) * ((parseFloat(proj.smallHardware.value) || 0) / 100));
       } else {
         smallHwCost = round2(parseFloat(proj.smallHardware.value) || 0);
-      }
-
-      const totalHardware = round2(hardwareBaseCost + smallHwCost);
-
-      let totalCustom = 0;
-      if (proj.enableCustomParts) {
-        proj.customParts.forEach(cp => {
-          totalCustom = round2(totalCustom + round2((parseFloat(cp.qty) || 0) * (parseFloat(cp.price) || 0)));
+        // Naudojame text/plain, kad išvengtume CORS OPTIONS užklausos su Google Apps Script
+        const res = await fetch(cloudConfig.url, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
         });
       }
 
@@ -2854,8 +2777,11 @@
         await html2pdf().set(opt).from(container).save();
         showToast('PDF pasiūlymas sėkmingai atsisiųstas!');
       } catch (err) {
-        console.error('PDF eksportavimo klaida:', err);
-        showToast('Nepavyko sugeneruoti PDF failo.', 'error');
+        console.error('Google Sheets POST klaida:', err);
+        const msg = formatCloudNetworkError(err);
+        cloudState = { status: 'error', message: msg };
+        if (!silent) showToast('Klaida siunčiant: ' + msg, 'error');
+        return false;
       } finally {
         if (headerBtn) headerBtn.disabled = false;
       }

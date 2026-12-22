@@ -777,7 +777,7 @@
           <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Greitas įvertinimas</div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">Preliminari kaina iš brėžinio</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Įkelkite PDF brėžinį su detalių sąrašu (net ir su keliais variantais) arba JPG/PNG eskizą — kainą suskaičiuos vietoje, jūsų naršyklėje.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Įkelkite PDF brėžinį ar Excel lentelę su detalių sąrašu (net ir su keliais variantais) arba JPG/PNG eskizą — kainą suskaičiuos vietoje, jūsų naršyklėje.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" onclick="loadDrawingDemoExample()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
@@ -808,10 +808,11 @@
                 </svg>
               </div>
               <div>
-                <div class="text-sm sm:text-base font-bold text-slate-900">Spustelėkite arba tempkite brėžinį (.pdf, .jpg, .png)</div>
+                <div class="text-sm sm:text-base font-bold text-slate-900">Spustelėkite arba tempkite failą (.pdf, .xlsx, .xls, .csv, .jpg, .png)</div>
                 <div class="text-xs text-slate-500 mt-0.5">Automatiškai atpažįsta detalių sąrašus, 36 mm (2×18 mm) plokštes, HDF, metalo profilius, fasadus ir kelis variantus</div>
                 <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 mt-2">
                   <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">PDF detalių sąrašas</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">Excel / CSV lentelė</span>
                   <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">Variantas 1 / 2 palyginimas</span>
                   <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold">JPG / PNG eskizas</span>
                 </div>
@@ -826,7 +827,7 @@
               </button>
             </div>
           </div>
-          <input type="file" id="drawing-file-input" accept=".pdf,application/pdf,image/*" onchange="handleDrawingFileSelect(event)" class="hidden" />
+          <input type="file" id="drawing-file-input" accept=".pdf,application/pdf,.xlsx,.xls,.xlsm,.xlsb,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,image/*" onchange="handleDrawingFileSelect(event)" class="hidden" />
 
           <!-- Teksto įklijavimo laukas (jei PDF kopijuojamas tekstu ar atsiųstas el. paštu) -->
           <div id="drawing-paste-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -1003,7 +1004,8 @@
                       <option value="economic">Ekonominis (priekinės briaunos + fasadai)</option>
                       <option value="standard">Standartinis (~65 % perimetro + fasadai)</option>
                       <option value="full">Maksimalus (100 % detalių perimetras)</option>
-                    </select>
+                  <option value="exact" id="drw-edge-preset-exact">Pagal failo briaunų stulpelius</option>
+                </select>
                     <div class="flex items-center gap-2">
                       <input type="number" id="drw-edge-m" step="1" min="0" oninput="updateDrawingSetting('edgeMeters', parseFloat(this.value) || 0)" class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-right outline-none" />
                       <span class="text-slate-500">m ×</span>
@@ -6858,6 +6860,9 @@
     }
 
     function estimateEdgeMetersForParts(parts, preset = 'standard') {
+      if (preset === 'exact') {
+        return round2(parts.reduce((sum, p) => sum + (parseFloat(p.edgeM) || 0) * (parseFloat(p.qty) || 0), 0));
+      }
       let totalM = 0;
       parts.forEach(p => {
         const kind = classifyDrawingPartMaterial(cleanDrawingMaterialName(p.material), p.name);
@@ -7004,6 +7009,10 @@
     async function processDrawingFile(file) {
       setDrawingFeedback('');
       const name = file.name || 'brėžinys';
+      if (/\.(xlsx|xlsm|xlsb|xls|ods|csv|tsv)$/i.test(name) || /spreadsheetml|ms-excel|text\/csv/.test(file.type || '')) {
+        await processDrawingSpreadsheet(file, name);
+        return;
+      }
       drawingState.sourceLabel = name;
       drawingState.projectTitle = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
 
@@ -7028,7 +7037,7 @@
       }
 
       if (file.type !== 'application/pdf' && !/\.pdf$/i.test(name)) {
-        setDrawingFeedback('Palaikomi failai: PDF brėžiniai (.pdf) arba nuotraukos (.jpg, .png, .webp). Taip pat galite įklijuoti tekstą mygtuku „Įklijuoti tekstą“.', 'error');
+        setDrawingFeedback('Palaikomi failai: PDF brėžiniai (.pdf), Excel lentelės (.xlsx, .xls, .csv) arba nuotraukos (.jpg, .png, .webp). Taip pat galite įklijuoti tekstą mygtuku „Įklijuoti tekstą“.', 'error');
         return;
       }
 
@@ -7108,6 +7117,363 @@
         console.error('PDF skaitymo klaida:', err);
         setDrawingProgress(false);
         setDrawingFeedback('Nepavyko perskaityti PDF failo: ' + (err.message || 'nežinoma klaida') + '. Pabandykite įklijuoti detalių sąrašą mygtuku „Įklijuoti tekstą“.', 'error');
+      }
+    }
+
+    // --- EXCEL / CSV DETALIŲ SĄRAŠAI ---
+    const XLSX_LIB_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    let xlsxLibPromise = null;
+
+    // Excel skaitytuvas atsisiunčiamas tik tada, kai jo prireikia
+    function loadXlsxLib() {
+      if (typeof XLSX !== 'undefined') return Promise.resolve();
+      if (!xlsxLibPromise) {
+        xlsxLibPromise = new Promise((resolve, reject) => {
+          const el = document.createElement('script');
+          el.src = XLSX_LIB_URL;
+          el.onload = () => resolve();
+          el.onerror = () => {
+            xlsxLibPromise = null;
+            el.remove();
+            reject(new Error('nepavyko atsisiųsti Excel skaitytuvo, patikrinkite interneto ryšį'));
+          };
+          document.head.appendChild(el);
+        });
+      }
+      return xlsxLibPromise;
+    }
+
+    async function readSpreadsheetTables(file, name) {
+      const buffer = await file.arrayBuffer();
+      const head = new Uint8Array(buffer.slice(0, 4));
+      const isBinary = (head[0] === 0x50 && head[1] === 0x4B) || (head[0] === 0xD0 && head[1] === 0xCF);
+
+      if (!isBinary && /\.(csv|tsv)$/i.test(name)) {
+        let text = new TextDecoder('utf-8').decode(buffer);
+        if (head[0] === 0xFF && head[1] === 0xFE) text = new TextDecoder('utf-16le').decode(buffer);
+        else if (text.includes('\uFFFD')) text = new TextDecoder('windows-1257').decode(buffer);
+        return [{ name: '', rows: parseCsvRows(text, detectCsvDelimiter(text)) }];
+      }
+
+      await loadXlsxLib();
+      const wb = XLSX.read(buffer, { type: 'array', sheetRows: 5000 });
+      return wb.SheetNames.map((sheetName, i) => {
+        const sheet = wb.Sheets[sheetName];
+        const hidden = !!(wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[i] && wb.Workbook.Sheets[i].Hidden);
+        if (hidden || !sheet || !sheet['!ref']) return { name: sheetName, rows: [] };
+        // Vertikaliai sujungtų langelių reikšmė (pvz., viena medžiaga kelioms detalėms) galioja visoms eilutėms
+        (sheet['!merges'] || []).forEach(m => {
+          const src = sheet[XLSX.utils.encode_cell(m.s)];
+          if (!src) return;
+          for (let r = m.s.r + 1; r <= Math.min(m.e.r, 5000); r++) {
+            sheet[XLSX.utils.encode_cell({ r, c: m.s.c })] = src;
+          }
+        });
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '', blankrows: false })
+          .map(r => r.map(c => String(c ?? '').trim()));
+        return { name: sheetName, rows };
+      });
+    }
+
+    // Rusiškas pjaustymo lentelių antraštes paverčia bendromis (normMatchText kirilicą pašalina)
+    function translateTableHeader(raw) {
+      const h = String(raw || '').trim();
+      if (h === '№') return 'nr';
+      if (!/[а-яё]/i.test(h)) return h;
+      const t = h.toLowerCase();
+      const unit = /(^|[^а-яё])мм/.test(t) ? ' mm' : /(^|[^а-яё])см/.test(t) ? ' cm' : '';
+      const side = /длин/.test(t) ? 'length' : /ширин/.test(t) ? 'width' : '';
+      if (/кромк/.test(t)) return `edge ${side} ${(t.match(/\d/) || [''])[0]}`.trim();
+      if (/площад/.test(t)) return 'area';
+      if (/цена|стоимост|сумма/.test(t)) return 'price';
+      if (side) return side + (/пил|распил|чернов|заготов/.test(t) ? ' raw' : '') + unit;
+      if (/высот/.test(t)) return 'height' + unit;
+      if (/глубин/.test(t)) return 'depth' + unit;
+      if (/толщин/.test(t)) return 'thickness' + unit;
+      if (/размер|габарит/.test(t)) return 'dimensions' + unit;
+      if (/кол|шт/.test(t)) return 'qty';
+      if (/тип материал/.test(t)) return 'material type';
+      if (/материал|декор/.test(t)) return 'material';
+      if (/назван|наимен|детал/.test(t)) return 'name';
+      return h;
+    }
+
+    // Medžiaga ir storis iš lentelės viršaus arba lapo pavadinimo, pvz., „U 190 PE juodas (B) 18 мм S=11.6м²“
+    function parseMaterialTitle(raw) {
+      const m = String(raw || '').replace(/\s+/g, ' ').trim()
+        .match(/^(?:medžiaga|material|материал)?\s*:?\s*(.*?[a-zа-яёąčęėįšųūž].*?)[\s,–-]+(\d+(?:[.,]\d+)?)\s*(?:mm|мм)(?![a-zа-яё])(.*)$/i);
+      if (!m) return null;
+      const thickness = parseNumericToken(m[2]);
+      if (!(thickness > 0 && thickness <= 100)) return null;
+      const area = m[3].match(/S\s*=\s*(\d+(?:[.,]\d+)?)/i);
+      return { material: m[1].trim(), thickness, area: area ? parseNumericToken(area[1]) : 0 };
+    }
+
+    function detectPartsTableColumns(row) {
+      const norm = row.map(c => normMatchText(c));
+      if (norm.filter(Boolean).length < 3) return null;
+      const find = (patterns, exclude) => {
+        for (const rx of patterns) {
+          const idx = norm.findIndex(h => h && h.length < 45 && rx.test(h) && !(exclude && exclude.test(h)));
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
+      const notSize = /edge|briaun|kant|total|bendr|viso|suma|kaina|price|plotas|area/;
+      const notSizeOrRaw = /edge|briaun|kant|total|bendr|viso|suma|kaina|price|plotas|area|raw|cutting|rough|pjov/;
+      const size = (patterns) => {
+        const idx = find(patterns, notSizeOrRaw);
+        return idx >= 0 ? idx : find(patterns, notSize);
+      };
+      const cols = {
+        nr: find([/^(eil )?(nr|no)\.?$/, /^eil/, /^#$/]),
+        name: find([/^detal/, /pavadinim/, /^name$/, /designation/, /definition name/, /^part/, /element/, /detal/, /gamin/, /aprasym/],
+          /medziag|material|\bnr\b|\bno\b|numer|kiek|count|qty|url/),
+        instance: find([/instance name/]),
+        description: find([/^description$/]),
+        length: size([/^(final )?length/, /^(galutinis )?ilg/, /length/, /ilgis/, /^aukst/, /^height/, /^l( mm| cm| m)?$/]),
+        width: size([/^(final )?width/, /^(galutinis )?plotis/, /width/, /plotis/, /^gylis/, /^depth/, /^(w|b|p)( mm| cm| m)?$/]),
+        thickness: size([/^(final )?thick/, /^stor/, /thick/, /storis/, /^(t|s)( mm| cm)?$/]),
+        dims: find([/matmen/, /ismatavim/, /dimension/, /^size/, /^dydis/], /edge|briaun/),
+        type: find([/^material type/, /^medziag\w* tip/]),
+        qty: find([/^quantity/, /^kiek/, /^qty/, /part count/, /count/, /kiekis/, /^vnt\.?$/, /^vienet/, /anzahl/], /kaina|price|suma|total/),
+        material: find([/^material( name)?$/, /^medziag/, /material name/, /medziag/, /^material/, /^dekor/, /^spalva/, /^plokst/, /^color/],
+          /type|tip|description|aprasym|url|kaina|price|kiek|stor/),
+        lenX: find([/^len ?x$/]),
+        lenY: find([/^len ?y$/]),
+        lenZ: find([/^len ?z$/]),
+        edgeL1: find([/^(edge|briauna) (length|ilgis) 1$/, /^l ?1$/, /^(edge )?y ?min/]),
+        edgeL2: find([/^(edge|briauna) (length|ilgis) 2$/, /^l ?2$/, /^(edge )?y ?max/]),
+        edgeW1: find([/^(edge|briauna) (width|plotis) 1$/, /^(w|p|b) ?1$/, /^(edge )?x ?min/]),
+        edgeW2: find([/^(edge|briauna) (width|plotis) 2$/, /^(w|p|b) ?2$/, /^(edge )?x ?max/])
+      };
+      const hasSize = (cols.length >= 0 && cols.width >= 0 && cols.length !== cols.width)
+        || cols.dims >= 0
+        || (cols.lenX >= 0 && cols.lenY >= 0 && cols.lenZ >= 0);
+      const extra = [cols.name, cols.qty, cols.material, cols.thickness].filter(i => i >= 0).length;
+      return hasSize && extra >= 2 ? cols : null;
+    }
+
+    function parsePartsFromTable(headerRow, cols, rows, stats, title = null) {
+      const cell = (r, idx) => (idx >= 0 ? String(r[idx] ?? '').trim() : '');
+      const unit = inferUnitFromData(rows, {
+        cuttingLength: cols.length, cuttingWidth: cols.width, lenX: cols.lenX, lenY: cols.lenY, lenZ: cols.lenZ
+      }, 'auto');
+      const toMm = (r, idx) => round2(parseLengthToMeters(cell(r, idx), headerRow[idx], unit) * 1000);
+      const thickToMm = (r, idx) => {
+        const v = parsePlainQty(cell(r, idx));
+        const hint = normMatchText(headerRow[cols.length]);
+        const sizeUnit = /\bcm\b/.test(hint) ? 'cm' : /\bm\b/.test(hint) ? 'm' : unit;
+        const thickUnit = sizeUnit === 'cm' && v <= 5 ? 'cm' : sizeUnit === 'm' && v < 0.2 ? 'm' : 'mm';
+        return round2(parseLengthToMeters(cell(r, idx), headerRow[idx], thickUnit) * 1000);
+      };
+      const edgeIdx = [cols.edgeL1, cols.edgeL2, cols.edgeW1, cols.edgeW2];
+      const hasEdges = edgeIdx.some(i => i >= 0);
+
+      const parts = [];
+      let edgeRowsM = 0;
+      rows.forEach(r => {
+        const designation = cell(r, cols.name).replace(/#\d+$/, '').trim();
+        const name = cell(r, cols.instance) || designation || cell(r, cols.description);
+        const material = cell(r, cols.material) || (title ? title.material : '');
+        if (r.some(c => /^(итого|всего)/i.test(String(c || '').trim()))) return;
+        if ([name, material, String(r.find(c => String(c || '').trim()) || '')]
+          .some(t => /^(is viso|viso|total|suma|bendra|sum)\b/.test(normMatchText(t)))) return;
+
+        let length = 0, width = 0, thickness = 0;
+        if (cols.length >= 0 && cols.width >= 0) {
+          length = toMm(r, cols.length);
+          width = toMm(r, cols.width);
+          thickness = thickToMm(r, cols.thickness);
+        } else if (cols.lenX >= 0) {
+          [length, width, thickness] = [cols.lenX, cols.lenY, cols.lenZ].map(i => toMm(r, i)).sort((a, b) => b - a);
+        } else {
+          const raw = cell(r, cols.dims).toLowerCase();
+          const k = /\dcm|\d cm/.test(raw) || /\bcm\b/.test(normMatchText(headerRow[cols.dims])) ? 10 : 1;
+          const nums = raw.split(/\s*[x×х*]\s*/).map(t => parsePlainQty(t) * k);
+          [length = 0, width = 0, thickness = 0] = nums;
+          if (cols.thickness >= 0) thickness = thickToMm(r, cols.thickness) || thickness;
+        }
+
+        if (thickness <= 0 && title) thickness = title.thickness;
+
+        if (length <= 0 || width <= 0) {
+          if (name || cell(r, cols.material)) stats.skipped++;
+          return;
+        }
+        let qty = cols.qty >= 0 ? parsePlainQty(cell(r, cols.qty)) : 1;
+        if (cols.qty >= 0 && cell(r, cols.qty) === '') {
+          qty = 1;
+          stats.noQty++;
+        }
+        if (qty <= 0) {
+          stats.skipped++;
+          return;
+        }
+
+        // Briaunų juostos ir furnitūra nėra plokštės: briaunas skaičiuojame metrais, furnitūrą tik pažymime
+        const typeKind = cols.type >= 0 && cell(r, cols.type) ? classifyMaterialKind(cell(r, cols.type), '') : '';
+        if (typeKind === 'edge' || /кромк/i.test(material) || classifyDrawingPartMaterial(cleanDrawingMaterialName(material), '') === 'edge') {
+          edgeRowsM += (Math.max(length, width) / 1000) * qty;
+          return;
+        }
+        if (typeKind === 'hardware') {
+          stats.hardware += qty;
+          return;
+        }
+        if (thickness <= 0) stats.noThickness++;
+        if (!material) stats.noMaterial++;
+
+        const part = {
+          nr: cell(r, cols.nr) || String(parts.length + 1),
+          name: name || 'Detalė',
+          length, width,
+          thickness: thickness > 0 ? thickness : 18,
+          qty,
+          material
+        };
+        if (hasEdges) {
+          const on = edgeIdx.map(i => (normalizeEdgeCellName(cell(r, i)) ? 1 : 0));
+          part.edgeM = ((on[0] + on[1]) * length + (on[2] + on[3]) * width) / 1000;
+        }
+        parts.push(part);
+      });
+      // Jei briaunų stulpelių nėra, naudojame atskirai išvardytų briaunų ilgį
+      if (!hasEdges && edgeRowsM > 0 && parts.length) {
+        parts.forEach(p => { p.edgeM = 0; });
+        parts[0].edgeM = edgeRowsM / parts[0].qty;
+      }
+      // Palyginame su plotu, kurį nurodo pats failas (S=...)
+      if (title && title.area > 0) {
+        const area = parts.reduce((sum, p) => sum + p.length * p.width * p.qty / 1e6, 0);
+        if (Math.abs(area - title.area) > Math.max(0.03, title.area * 0.02)) stats.areaMismatch.push(title.material);
+      }
+      return parts;
+    }
+
+    // Kiekvienas Excel lapas (arba „Variantas N“ lentelė tame pačiame lape) tampa atskiru variantu.
+    // Išimtis: jei lapai suskirstyti pagal medžiagas, tai vieno projekto dalys ir jos sujungiamos.
+    function parseSpreadsheetIntoVariants(tables) {
+      const stats = { skipped: 0, noQty: 0, noThickness: 0, noMaterial: 0, hardware: 0, areaMismatch: [] };
+      const found = [];
+      const byMaterial = new Map();
+      tables.forEach(({ name, rows }) => {
+        const sheetLabel = /^(sheet|lapas|list|лист)\s*\d*$/i.test(name || '') ? '' : (name || '');
+        const blocks = [];
+        let current = null;
+        let pendingLabel = '';
+        let pendingTitle = null;
+        const sheetTitle = parseMaterialTitle(name);
+        rows.forEach(row => {
+          const filled = row.filter(c => String(c || '').trim());
+          const rowTitle = filled.length <= 2 ? parseMaterialTitle(filled.join(' ')) : null;
+          if (rowTitle) {
+            pendingTitle = rowTitle;
+            if (current) {
+              current = { ...current, title: rowTitle, rows: [] };
+              blocks.push(current);
+            }
+            return;
+          }
+          const varMatch = filled.length <= 2 && filled.join(' ').match(/variantas\s*(?:nr\.?\s*)?(\d+)/i);
+          if (varMatch) {
+            pendingLabel = `Variantas ${varMatch[1]}`;
+            if (current) {
+              current = { ...current, label: pendingLabel, rows: [] };
+              blocks.push(current);
+            }
+            return;
+          }
+          const header = row.map(translateTableHeader);
+          const cols = detectPartsTableColumns(header);
+          if (cols) {
+            current = { header, cols, label: pendingLabel, title: pendingTitle || sheetTitle, rows: [] };
+            blocks.push(current);
+            return;
+          }
+          if (current) current.rows.push(row);
+        });
+
+        const byLabel = new Map();
+        blocks.forEach(b => {
+          const title = b.cols.material < 0 ? b.title : null;
+          const parts = parsePartsFromTable(b.header, b.cols, b.rows, stats, title);
+          if (!parts.length) return;
+          if (title) {
+            byMaterial.set(b.label, (byMaterial.get(b.label) || []).concat(parts));
+            return;
+          }
+          byLabel.set(b.label, (byLabel.get(b.label) || []).concat(parts));
+        });
+
+        // Lentelė be antraščių: Nr | Detalė | Ilgis | Plotis | Stor. | Kiekis | Medžiaga
+        if (!blocks.length) {
+          const parts = rows
+            .map(row => parseLineAsDrawingPart({ text: row.filter(Boolean).join(' | '), items: [] }, null))
+            .filter(Boolean);
+          if (parts.length) byLabel.set('', parts.map((p, i) => ({ ...p, nr: p.nr || String(i + 1) })));
+        }
+        byLabel.forEach((parts, label) => {
+          found.push({ label: [sheetLabel, label].filter(Boolean).join(' · '), parts });
+        });
+      });
+
+      byMaterial.forEach((parts, label) => {
+        found.push({ label, parts: parts.map((p, i) => ({ ...p, nr: String(i + 1) })) });
+      });
+
+      const variants = found.map((f, i) => {
+        const label = f.label || (found.length > 1 ? `Variantas ${i + 1}` : 'Detalių sąrašas');
+        const v = buildDrawingVariantFromParts(`xls_${i + 1}`, label, f.parts, [], false);
+        if (f.parts.some(p => p.edgeM > 0)) {
+          v.settings.edgePreset = 'exact';
+          v.settings.edgeMeters = estimateEdgeMetersForParts(f.parts, 'exact');
+        }
+        return v;
+      });
+      return { variants, stats };
+    }
+
+    async function processDrawingSpreadsheet(file, name) {
+      setDrawingProgress(true, 'Skaitoma Excel lentelė...');
+      try {
+        const tables = await readSpreadsheetTables(file, name);
+        const { variants, stats } = parseSpreadsheetIntoVariants(tables);
+        setDrawingProgress(false);
+        if (!variants.length) {
+          setDrawingFeedback('Faile nerasta detalių lentelės. Reikalingi stulpeliai: Detalė, Ilgis, Plotis, Storis, Kiekis, Medžiaga (tiks ir SketchUp / OpenCutList eksportas).', 'error');
+          return;
+        }
+
+        drawingState.sourceLabel = name;
+        drawingState.projectTitle = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        drawingState.previews = [];
+        drawingState.variants = variants;
+        drawingState.activeVariantId = variants[0].id;
+        drawingState.showManualCard = false;
+
+        const total = variants.reduce((a, v) => a + v.totalPieces, 0);
+        const notes = [];
+        if (variants.length > 1) notes.push(`rasti ${variants.length} sąrašai, kiekvienas rodomas kaip atskiras variantas ir jų kainos nesumuojamos`);
+        if (stats.skipped) notes.push(`praleista eilučių be matmenų ar kiekio: ${stats.skipped}`);
+        if (stats.noQty) notes.push(`eilutėms be kiekio įrašyta po 1 vnt.: ${stats.noQty}`);
+        if (stats.noThickness) notes.push(`eilutėms be storio pritaikyta 18 mm: ${stats.noThickness}`);
+        if (stats.areaMismatch.length) notes.push(`plotas nesutampa su nurodytu faile: ${stats.areaMismatch.join(', ')}`);
+        if (stats.hardware) notes.push(`furnitūra (${stats.hardware} vnt.) neįtraukta, įrašykite ją atskirai`);
+        if (stats.noMaterial) notes.push(`eilučių be medžiagos: ${stats.noMaterial}`);
+        setDrawingFeedback(
+          `Nuskaityta iš Excel / CSV: ${total} det.${notes.length ? ' Atkreipkite dėmesį: ' + notes.join('; ') + '.' : ''} Peržiūrėkite medžiagas ir kainas žemiau.`,
+          notes.length ? 'warning' : 'success'
+        );
+        renderDrawingEstimatorUI();
+        showToast(`Nuskaityta iš Excel: ${total} det.`);
+      } catch (err) {
+        console.error('Excel skaitymo klaida:', err);
+        setDrawingProgress(false);
+        const msg = /password|encrypt/i.test(err.message || '')
+          ? 'Excel failas apsaugotas slaptažodžiu. Išsaugokite jį be slaptažodžio ir įkelkite iš naujo.'
+          : `Nepavyko perskaityti Excel failo: ${err.message || 'nežinoma klaida'}.`;
+        setDrawingFeedback(msg, 'error');
       }
     }
 
@@ -7722,6 +8088,12 @@
       document.getElementById('drw-inc-cut').checked = !!s.includeCutting;
       document.getElementById('drw-cut-rate').value = s.cuttingRate;
       document.getElementById('drw-inc-edge').checked = !!s.includeEdging;
+      const hasExactEdges = (v.parts || []).some(p => p.edgeM !== undefined);
+      const exactOpt = document.getElementById('drw-edge-preset-exact');
+      if (exactOpt) {
+        exactOpt.hidden = !hasExactEdges;
+        exactOpt.disabled = !hasExactEdges;
+      }
       document.getElementById('drw-edge-preset').value = s.edgePreset || 'standard';
       document.getElementById('drw-edge-m').value = s.edgeMeters;
       document.getElementById('drw-edge-rate').value = s.edgeTotalRate;

@@ -272,7 +272,10 @@
                 Plokštės ir apdirbimas
               </h2>
               <div class="flex items-center gap-2">
-                <label class="text-xs font-semibold text-slate-600">Atraižos / atsarga:</label>
+                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer" title="Nuimkite varnelę, kad atraižos nebūtų skaičiuojamos nė vienai plokštei">
+                  <input type="checkbox" id="boards-waste-on" onchange="toggleProjectWaste(this.checked)" class="w-4 h-4 accent-blue-600" />
+                  Atraižos visoms:
+                </label>
                 <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden">
                   <input type="number" id="boards-waste" min="0" max="100" step="1" oninput="updateProjectField('boardWastePercent', parseFloat(this.value) || 0)" class="w-14 px-2 py-1 text-sm font-semibold text-center outline-none" />
                   <span class="px-2 py-1 bg-slate-100 text-xs font-bold text-slate-600">%</span>
@@ -1793,7 +1796,8 @@
       LAST_BACKUP: 'baldu_samata_pro_last_backup_v2',
       CUSTOM_META: 'baldu_samata_pro_meta_v1',
       CLOUD_CONFIG: 'baldu_samata_pro_cloud_v1',
-      CLOUD_BASE: 'baldu_samata_pro_cloud_base_v1'
+      CLOUD_BASE: 'baldu_samata_pro_cloud_base_v1',
+      PRICE_LIST: 'baldu_samata_pro_pricelist_v1'
     };
 
     const LEGACY_PROJECT_KEYS = [
@@ -1836,25 +1840,95 @@
     };
 
     const DEFAULT_SERVICE_TEMPLATES = [
-      { id: 'cs_eug1', name: 'Pjovimas LMDP 18 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
-      { id: 'cs_eug2', name: 'Pjovimas HDF', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.90 },
-      { id: 'cs_eug3', name: 'Laminavimas briauna 23×0.45 / 0.6', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.70 },
-      { id: 'cs_eug4', name: 'Laminavimas briauna 23×2', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 1.05 },
-      { id: 'cs_eug5', name: 'Kreivalinijinis, rankinis laminavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 3.00 },
-      { id: 'cs_eug6', name: 'Frezavimas FR-BR 1', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 2.50 },
+      { id: 'cs_eug1', name: 'Pjovimas LMDP 18 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.570, priceNet: true },
+      { id: 'cs_eug2', name: 'Pjovimas HDF', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 1.570, priceNet: true },
+      { id: 'cs_eug3', name: 'Laminavimas briauna 23×0.45 / 0.6', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.579, priceNet: true },
+      { id: 'cs_eug4', name: 'Laminavimas briauna 23×2', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.868, priceNet: true },
+      { id: 'cs_eug5', name: 'Kreivalinijinis, rankinis laminavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 2.479, priceNet: true },
+      { id: 'cs_eug6', name: 'Frezavimas FR-BR 1', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 2.066, priceNet: true },
       { id: 'cs_ulm1', name: 'Plokščių pjovimas', category: 'service', supplier: 'Ulmas', unit: 'lapas', price: 22.00 },
       { id: 'cs_ulm2', name: 'Briaunavimas (standartinis)', category: 'service', supplier: 'Ulmas', unit: 'm', price: 2.00 },
       { id: 'cs_ulm3', name: 'Gręžimas / frezavimas (CNC)', category: 'service', supplier: 'Ulmas', unit: 'vnt.', price: 1.50 }
     ];
 
+    // UAB Eugenitas naujausios užsakymų kainos (2026-12, perskaičiuotos į EUR be PVM); vieną kartą papildo jau išsaugotą kainyną
+    const PRICE_LIST_VERSION = 'eugenitas-2026-12';
+    const EUGENITAS_PRICE_LIST = [
+      { id: 'eug2612_01', name: 'U 190 PE 18 mm LMDP juodas (Juoda grublėta)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 9.50, priceNet: true },
+      { id: 'eug2612_02', name: 'F2304 SC 18 mm LMDP Titanas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 77.27, priceNet: true },
+      { id: 'eug2612_03', name: 'KOPA 3503 RM 18 mm LMDF Aura (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 118.10, priceNet: true },
+      { id: 'eug2612_04', name: 'UNILIN 0H912 V2A 18 mm Master oak, rudas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 261.98, priceNet: true },
+      { id: 'eug2612_05', name: 'HDF U12153 juodas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 18.02, priceNet: true },
+      { id: 'eug2612_06', name: 'HPL 6 mm 1455 Ulmas (plokštė 4200×648 – 157,02 € be PVM)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 57.69, priceNet: true },
+      { id: 'eug2612_07', name: 'Stalviršis 1455 20 mm Akmuo juodas ardesia (plotis 1200, 88,26 €/m be PVM)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 73.55, priceNet: true },
+      { id: 'eug2612_08', name: 'Stalviršis K4398 DP Rusty Iron (plotis 600, 39,67 €/m be PVM)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 66.12, priceNet: true },
+      { id: 'eug2612_09', name: 'Briauna 23×1 3503 Finu medis', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 1.074, priceNet: true },
+      { id: 'eug2612_10', name: 'Briauna 23×0.45 98522(s) Juodas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.248, priceNet: true },
+      { id: 'eug2612_11', name: 'Briauna 23×2 98522(s) Juodas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.537, priceNet: true },
+      { id: 'eug2612_12', name: 'Briauna 23×0.6 202-B Ulmas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.165, priceNet: true },
+      { id: 'eug2612_13', name: 'Briauna 23×1 0H912 Finu medis', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.826, priceNet: true },
+      { id: 'eug2612_14', name: 'Briauna 23×1 1455 Ulmas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 4.132, priceNet: true },
+      { id: 'eug2612_15', name: 'Briauna 23×0.8 4671W.00 REHAU', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.397, priceNet: true },
+      { id: 'eug2612_16', name: 'Briauna HPL K4398 SKS stalviršio galui (patikrinti: gali būti už vnt.)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 3.140, priceNet: true },
+      { id: 'eug2612_17', name: 'Pjovimas HPL 6 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm²', price: 2.810, priceNet: true },
+      { id: 'eug2612_18', name: 'Stalviršio skersinis pjovimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 1.570, priceNet: true },
+      { id: 'eug2612_19', name: 'Stalviršio išilginis pjovimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 1.653, priceNet: true },
+      { id: 'eug2612_20', name: 'Laminavimas 0,6 mm (2025-06 kaina)', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.537, priceNet: true },
+      { id: 'eug2612_21', name: 'Laminavimas 0,8–1 mm', category: 'service', supplier: 'UAB Eugenitas', unit: 'm', price: 0.579, priceNet: true },
+      { id: 'eug2612_22', name: 'Frezavimas FR-BR 2', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 3.306, priceNet: true },
+      { id: 'eug2612_23', name: '31 mm / U rankenėlių frezavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 4.132, priceNet: true },
+      { id: 'eug2612_24', name: 'HDF / MPP frezavimas (patikrinti vienetą)', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 0.826, priceNet: true },
+      { id: 'eug2612_25', name: 'Išpjova', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 4.545, priceNet: true },
+      { id: 'eug2612_26', name: 'Išpjovos rankinis laminavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 4.545, priceNet: true },
+      { id: 'eug2612_27', name: 'Stalviršio sujungimo frezavimas', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 20.66, priceNet: true },
+      { id: 'eug2612_28', name: 'Priemoka už 0,5 plokštės', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 2.397, priceNet: true },
+      { id: 'eug2612_29', name: 'Laminuotos bei šlifuotos MDP b… (patikrinti)', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 3.306, priceNet: true },
+      { id: 'eug2612_30', name: 'Kl. stalviršis 1455 20 mm Ulmas 1330×600 (patikrinti)', category: 'service', supplier: 'UAB Eugenitas', unit: 'vnt.', price: 1.198, priceNet: true }
+    ];
+
+    // Anksčiau šios kainos kainyne buvo su PVM, o sąmata PVM prideda pabaigoje. Perskaičiuojame tik
+    // vartotojo nepakeistas kainas; priceNet žymi, kad įrašas jau be PVM ir antrą kartą jo keisti nereikia.
+    const EUGENITAS_GROSS_PRICES = {
+      cs_eug1: 1.9, cs_eug2: 1.9, cs_eug3: 0.7, cs_eug4: 1.05, cs_eug5: 3, cs_eug6: 2.5, eug2612_01: 11.5, eug2612_02: 93.5, eug2612_03: 142.9, eug2612_04: 317, eug2612_05: 21.8, eug2612_06: 69.81, eug2612_07: 89, eug2612_08: 80, eug2612_09: 1.3, eug2612_10: 0.3, eug2612_11: 0.65, eug2612_12: 0.2, eug2612_13: 1, eug2612_14: 5, eug2612_15: 0.48, eug2612_16: 3.8, eug2612_17: 3.4, eug2612_18: 1.9, eug2612_19: 2, eug2612_20: 0.65, eug2612_21: 0.7, eug2612_22: 4, eug2612_23: 5, eug2612_24: 1, eug2612_25: 5.5, eug2612_26: 5.5, eug2612_27: 25, eug2612_28: 2.9, eug2612_29: 4, eug2612_30: 1.45, c_eug1: 11.66, c_eug2: 69.7, c_eug3: 4.73, c_eug4: 0.2, c_eug5: 0.52, c_eug6: 0.7
+    };
+
+    function convertEugenitasToNet(list) {
+      const netItems = new Map(DEFAULT_CATALOG.filter(c => c.priceNet).map(c => [c.id, c]));
+      const renamed = {
+        'HPL 6 mm 1455 Ulmas (plokštė 4200×648 – 190 €)': 'HPL 6 mm 1455 Ulmas (plokštė 4200×648 – 157,02 € be PVM)',
+        'Stalviršis 1455 20 mm Akmuo juodas ardesia (plotis 1200, 106,80 €/m)': 'Stalviršis 1455 20 mm Akmuo juodas ardesia (plotis 1200, 88,26 €/m be PVM)',
+        'Stalviršis K4398 DP Rusty Iron (plotis 600, 48 €/m)': 'Stalviršis K4398 DP Rusty Iron (plotis 600, 39,67 €/m be PVM)'
+      };
+      let count = 0;
+      const items = list.map(c => {
+        const target = c && !c.priceNet ? netItems.get(c.id) : null;
+        if (!target || parseFloat(c.price) !== EUGENITAS_GROSS_PRICES[c.id]) return c;
+        count++;
+        return { ...c, name: renamed[c.name] || c.name, price: target.price, priceNet: true };
+      });
+      return { items, count };
+    }
+
+    function addPriceListItems(list) {
+      const ids = new Set(list.map(c => c.id));
+      const names = new Set(list.map(c => String(c.name || '').trim().toLowerCase()));
+      const missing = EUGENITAS_PRICE_LIST
+        .filter(c => !ids.has(c.id) && !names.has(c.name.toLowerCase()))
+        .map(c => ({ ...c }));
+      let pos = -1;
+      list.forEach((c, i) => { if (c.supplier === 'UAB Eugenitas') pos = i; });
+      return pos < 0 ? list.concat(missing) : [...list.slice(0, pos + 1), ...missing, ...list.slice(pos + 1)];
+    }
+
     const DEFAULT_CATALOG = [
       ...DEFAULT_SERVICE_TEMPLATES,
-      { id: 'c_eug1', name: 'SANDELYS 112_PE_18LMDP Pilkas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 11.66 },
-      { id: 'c_eug2', name: 'ULMAS 0381 BS 18LMDP Bukas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 69.70 },
-      { id: 'c_eug3', name: 'SANDELYS HDF PILKA (Pilka šviesi)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 4.73 },
-      { id: 'c_eug4', name: 'Briauna 23×0.45 203(s) Pilka 23×0.6', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.20 },
-      { id: 'c_eug5', name: 'Briauna 23×2 203(s) Pilka', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.52 },
-      { id: 'c_eug6', name: 'Briauna 23×2 4849 REHAU (Pirkimas)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.70 },
+      { id: 'c_eug1', name: 'SANDELYS 112_PE_18LMDP Pilkas apelsinas', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 9.64, priceNet: true },
+      { id: 'c_eug2', name: 'ULMAS 0381 BS 18LMDP Bukas (plokštė)', category: 'board', supplier: 'UAB Eugenitas', unit: 'lapas', price: 57.60, priceNet: true },
+      { id: 'c_eug3', name: 'SANDELYS HDF PILKA (Pilka šviesi)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm²', price: 3.909, priceNet: true },
+      { id: 'c_eug4', name: 'Briauna 23×0.45 203(s) Pilka 23×0.6', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.165, priceNet: true },
+      { id: 'c_eug5', name: 'Briauna 23×2 203(s) Pilka', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.430, priceNet: true },
+      { id: 'c_eug6', name: 'Briauna 23×2 4849 REHAU (Pirkimas)', category: 'board', supplier: 'UAB Eugenitas', unit: 'm', price: 0.579, priceNet: true },
+      ...EUGENITAS_PRICE_LIST,
       { id: 'c1', name: 'LMDP 18 mm (Egger / Kronospan, standartinis dekoras)', category: 'board', supplier: 'Ulmas', unit: 'm²', price: 16.50 },
       { id: 'c2', name: 'MDF 19 mm dažytas matinis (fasadams)', category: 'board', supplier: 'Trukmė', unit: 'm²', price: 85.00 },
       { id: 'c3', name: 'HDF 3 mm balta / pilka (galinė sienelė)', category: 'board', supplier: 'Ulmas', unit: 'm²', price: 5.50 },
@@ -1998,6 +2072,7 @@
         notes: p.notes ?? '',
         applyVat: !!p.applyVat,
         boardWastePercent: p.boardWastePercent ?? 0,
+        ...(p.boardWasteOff ? { boardWasteOff: true } : {}),
         boards: Array.isArray(p.boards) ? p.boards : [],
         services: Array.isArray(p.services) ? p.services : [],
         hardware: Array.isArray(p.hardware) ? p.hardware : [],
@@ -2247,6 +2322,17 @@
 
           if (!catalog.some(item => item.category === 'service')) {
             catalog = [...DEFAULT_SERVICE_TEMPLATES, ...catalog];
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+          }
+
+          if (localStorage.getItem(STORAGE_KEYS.PRICE_LIST) !== PRICE_LIST_VERSION) {
+            catalog = addPriceListItems(catalog);
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+            localStorage.setItem(STORAGE_KEYS.PRICE_LIST, PRICE_LIST_VERSION);
+          }
+          const netResult = convertEugenitasToNet(catalog);
+          if (netResult.count > 0) {
+            catalog = netResult.items;
             localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
           }
 
@@ -2596,7 +2682,7 @@
       const base = (cloudBase && cloudBase.url === cloudConfig.url) ? cloudBase : null;
       const localProjects = projects.map(normalizeProject);
       const remoteProjects = Array.isArray(data.projects) ? data.projects.map(normalizeProject) : [];
-      const remoteCatalog = Array.isArray(data.catalog) ? data.catalog.filter(c => c && typeof c === 'object') : [];
+      const remoteCatalog = Array.isArray(data.catalog) ? convertEugenitasToNet(data.catalog.filter(c => c && typeof c === 'object')).items : [];
       let conflicts = 0;
 
       const mergedProjects = mergeLists(localProjects, remoteProjects, base ? base.projects : {}, (l, r) => {
@@ -2611,7 +2697,8 @@
       let mergedCatalog = catalog;
       if (remoteCatalog.length > 0) {
         // Pirmą kartą jungiant įrenginį pradinis (gamyklinis) kainynas neturi perrašyti debesies kainų
-        const defaultIds = new Set(DEFAULT_CATALOG.map(c => c.id));
+        const priceListIds = new Set(EUGENITAS_PRICE_LIST.map(c => c.id));
+        const defaultIds = new Set(DEFAULT_CATALOG.map(c => c.id).filter(id => !priceListIds.has(id)));
         const localCatalog = base ? catalog : catalog.filter(c => !defaultIds.has(c.id));
         mergedCatalog = mergeLists(localCatalog, remoteCatalog, base ? base.catalog : {}, (l, r) => [base ? l : r]);
       }
@@ -2809,15 +2896,30 @@
       return val.toLocaleString('lt-LT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
+    // Atraižos: b.wastePercent – savas eilutės procentas (0 = išjungta), jei jo nėra – bendras projekto
+    function getCommonWastePct(proj = project) {
+      return proj && !proj.boardWasteOff ? Math.max(0, parseFloat(proj.boardWastePercent) || 0) : 0;
+    }
+
+    function hasOwnWaste(b) {
+      return b.wastePercent !== undefined && b.wastePercent !== null && b.wastePercent !== '';
+    }
+
+    function getBoardWastePct(b, proj = project) {
+      if (b.unitType !== 'm2' || proj.boardWasteOff) return 0;
+      return hasOwnWaste(b) ? Math.max(0, parseFloat(b.wastePercent) || 0) : getCommonWastePct(proj);
+    }
+
+    function getBoardLineCost(b, proj = project) {
+      const mult = 1 + getBoardWastePct(b, proj) / 100;
+      return round2((parseFloat(b.qty) || 0) * mult * (parseFloat(b.pricePerUnit) || 0));
+    }
+
     function calculateTotals(proj = project) {
-      const wasteMult = 1 + ((parseFloat(proj.boardWastePercent) || 0) / 100);
 
       let boardsOnlyCost = 0;
       proj.boards.forEach(b => {
-        const qty = parseFloat(b.qty) || 0;
-        const price = parseFloat(b.pricePerUnit) || 0;
-        const rawLine = b.unitType === 'm2' ? (qty * wasteMult * price) : (qty * price);
-        boardsOnlyCost = round2(boardsOnlyCost + round2(rawLine));
+        boardsOnlyCost = round2(boardsOnlyCost + getBoardLineCost(b, proj));
       });
 
       let servicesCost = 0;
@@ -3053,6 +3155,7 @@
       document.getElementById('proj-notes').value = project.notes || '';
       document.getElementById('toggle-pvm').checked = !!project.applyVat;
       document.getElementById('boards-waste').value = project.boardWastePercent ?? 0;
+      syncWasteHeader();
 
       document.getElementById('small-hw-mode').value = project.smallHardware?.mode || 'percent';
       document.getElementById('small-hw-value').value = project.smallHardware?.value ?? 0;
@@ -3076,6 +3179,8 @@
         document.getElementById('custom-parts-body').classList.toggle('hidden', !value);
       }
       if (field === 'boardWastePercent') {
+        delete project.boardWasteOff;
+        syncWasteHeader();
         renderBoardsList();
       }
       persistCurrent();
@@ -3125,23 +3230,73 @@
       renderTransportInputs();
     }
 
+    function syncWasteHeader() {
+      const off = !!project.boardWasteOff;
+      document.getElementById('boards-waste-on').checked = !off;
+      document.getElementById('boards-waste').classList.toggle('opacity-40', off);
+    }
+
+    // Išjungus atraižas visam skyriui, eilučių procentai išsaugomi ir grįžta vėl įjungus
+    function toggleProjectWaste(on) {
+      if (on) delete project.boardWasteOff;
+      else project.boardWasteOff = true;
+      syncWasteHeader();
+      persistCurrent();
+      renderBoardsList();
+      updateSummaryUI();
+    }
+
+    function toggleBoardWaste(idx, on) {
+      const b = project.boards[idx];
+      if (!on) {
+        b.wastePercent = 0;
+      } else {
+        delete b.wastePercent;
+        if (getCommonWastePct() <= 0) b.wastePercent = 15;
+      }
+      persistCurrent();
+      renderBoardsList();
+      updateSummaryUI();
+    }
+
+    function resetBoardWaste(idx) {
+      delete project.boards[idx].wastePercent;
+      persistCurrent();
+      renderBoardsList();
+      updateSummaryUI();
+    }
+
+    function getBoardEffInfo(b) {
+      const qty = parseFloat(b.qty) || 0;
+      if (b.unitType === 'sheets') return `~${fmtNum(qty * (parseFloat(b.sheetArea) || 5.8), 2)} m²`;
+      const pct = getBoardWastePct(b);
+      return pct > 0 ? `Su +${String(pct).replace('.', ',')} %: ${fmtNum(qty * (1 + pct / 100), 2)} m²` : '';
+    }
+
     function renderBoardsList() {
       const container = document.getElementById('boards-list');
-      const wasteMult = 1 + ((parseFloat(project.boardWastePercent) || 0) / 100);
       if (project.boards.length === 0) {
         container.innerHTML = `<div class="text-sm text-slate-400 italic py-2">Plokščių dar nepridėta. Pasirinkite iš kainyno arba pridėkite tuščią eilutę.</div>`;
         return;
       }
 
       container.innerHTML = project.boards.map((b, idx) => {
-        const qty = parseFloat(b.qty) || 0;
-        const price = parseFloat(b.pricePerUnit) || 0;
-        const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
-        const effInfo = b.unitType === 'm2' && project.boardWastePercent > 0
-          ? `Su +${project.boardWastePercent}%: ${fmtNum(qty * wasteMult, 2)} m²`
-          : b.unitType === 'sheets'
-            ? `~${fmtNum(qty * (parseFloat(b.sheetArea) || 5.8), 2)} m²`
-            : '';
+        const lineTotal = getBoardLineCost(b);
+        const wastePct = getBoardWastePct(b);
+        const wasteRow = b.unitType !== 'm2' ? '' : project.boardWasteOff
+          ? '<div class="text-[11px] text-slate-400">Atraižos išjungtos visoms plokštėms</div>'
+          : `
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+                <input type="checkbox" id="board-waste-on-${idx}" ${wastePct > 0 ? 'checked' : ''} onchange="toggleBoardWaste(${idx}, this.checked)" class="w-4 h-4 accent-blue-600" />
+                Atraižos
+              </label>
+              <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden">
+                <input type="number" min="0" max="100" step="1" value="${wastePct}" aria-label="Atraižų procentas šiai eilutei" oninput="updateBoard(${idx}, 'wastePercent', this.value === '' ? null : Math.max(0, parseFloat(this.value) || 0))" class="w-14 px-2 py-1 text-xs font-semibold text-center outline-none" />
+                <span class="px-1.5 py-1 bg-slate-100 text-[11px] font-bold text-slate-600">%</span>
+              </div>
+              <button type="button" id="board-waste-reset-${idx}" onclick="resetBoardWaste(${idx})" title="Vėl naudoti bendrą skyriaus procentą" class="${hasOwnWaste(b) ? '' : 'hidden'} text-[11px] font-semibold text-blue-600 hover:underline">Grąžinti bendrą (${getCommonWastePct()} %)</button>
+            </div>`;
 
         return `
           <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
@@ -3168,9 +3323,10 @@
               </div>
               <div class="sm:col-span-3 text-right">
                 <div id="board-line-total-${idx}" class="text-sm font-bold text-slate-900">${fmtEur(lineTotal)}</div>
-                ${effInfo ? `<div class="text-[11px] text-slate-500">${effInfo}</div>` : ''}
+                <div id="board-eff-info-${idx}" class="text-[11px] text-slate-500">${getBoardEffInfo(b)}</div>
               </div>
             </div>
+            ${wasteRow}
           </div>
         `;
       }).join('');
@@ -3197,10 +3353,13 @@
         renderBoardsList();
       } else {
         const b = project.boards[idx];
-        const wasteMult = 1 + ((parseFloat(project.boardWastePercent) || 0) / 100);
-        const lineTotal = round2(b.unitType === 'm2' ? (parseFloat(b.qty) || 0) * wasteMult * (parseFloat(b.pricePerUnit) || 0) : (parseFloat(b.qty) || 0) * (parseFloat(b.pricePerUnit) || 0));
         const el = document.getElementById('board-line-total-' + idx);
-        if (el) el.textContent = fmtEur(lineTotal);
+        if (el) el.textContent = fmtEur(getBoardLineCost(b));
+        const effEl = document.getElementById('board-eff-info-' + idx);
+        if (effEl) effEl.textContent = getBoardEffInfo(b);
+        const onEl = document.getElementById('board-waste-on-' + idx);
+        if (onEl) onEl.checked = getBoardWastePct(b) > 0;
+        document.getElementById('board-waste-reset-' + idx)?.classList.toggle('hidden', !hasOwnWaste(b));
       }
       updateSummaryUI();
     }
@@ -3830,16 +3989,17 @@
 
     function buildInternalReportHTML() {
       const t = calculateTotals();
-      const wastePct = parseFloat(project.boardWastePercent) || 0;
-      const wasteMult = 1 + (wastePct / 100);
+      const wasteSet = [...new Set(project.boards.filter(b => b.unitType === 'm2').map(b => getBoardWastePct(b)))];
+      const wasteLabel = wasteSet.length > 1 ? 'pagal eilutę' : `${wasteSet.length ? wasteSet[0] : getCommonWastePct()} %`;
       const matBaseForLabor = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
 
       const boardRows = project.boards.map(b => {
         const qty = parseFloat(b.qty) || 0;
         const price = parseFloat(b.pricePerUnit) || 0;
         const unitLbl = b.unitType === 'sheets' ? 'lap.' : b.unitType === 'm' ? 'm' : 'm²';
-        const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
-        const wasteNote = (b.unitType === 'm2' && wastePct > 0) ? ` (+${wastePct}% atraiž.)` : '';
+        const lineTotal = getBoardLineCost(b);
+        const wastePct = getBoardWastePct(b);
+        const wasteNote = wastePct > 0 ? ` (+${wastePct}% atraiž.)` : '';
         return `
           <tr>
             <td class="py-1.5 pr-3 text-slate-800">${escHtml(b.name || 'Plokštė / briauna')}${wasteNote}</td>
@@ -3972,7 +4132,7 @@
               <div>
                 <div class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider">Vidinė sąmata (MAN — Savikaina ir kaina)</div>
                 <h2 class="text-xl font-extrabold text-slate-900 mt-1">${escHtml(project.title || 'Be pavadinimo')}</h2>
-                <div class="text-xs text-slate-500 mt-0.5">Data: ${escHtml(project.date || getTodayDate())} · Atraižų koef.: ${wastePct} %</div>
+                <div class="text-xs text-slate-500 mt-0.5">Data: ${escHtml(project.date || getTodayDate())} · Atraižų koef.: ${wasteLabel}</div>
               </div>
             </div>
             <div class="text-right text-xs">
@@ -4139,8 +4299,6 @@
     function exportInternalCSV() {
       try {
         const t = calculateTotals();
-        const wastePct = parseFloat(project.boardWastePercent) || 0;
-        const wasteMult = 1 + (wastePct / 100);
         const matBaseForLabor = round2(t.totalBoardsAndServices + t.totalHardware + t.totalCustom);
 
         const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
@@ -4156,8 +4314,9 @@
           const qty = parseFloat(b.qty) || 0;
           const price = parseFloat(b.pricePerUnit) || 0;
           const unitLbl = b.unitType === 'sheets' ? 'lap.' : b.unitType === 'm' ? 'm' : 'm²';
-          const lineTotal = round2(b.unitType === 'm2' ? qty * wasteMult * price : qty * price);
-          rows.push(['Plokštės ir briaunos', b.name || '', csvNum(qty), unitLbl, csvNum(price), csvNum(lineTotal)]);
+          const lineTotal = getBoardLineCost(b);
+          const wastePct = getBoardWastePct(b);
+          rows.push(['Plokštės ir briaunos', (b.name || '') + (wastePct > 0 ? ` (+${wastePct}% atraiž.)` : ''), csvNum(qty), unitLbl, csvNum(price), csvNum(lineTotal)]);
         });
 
         project.services.forEach(s => {
@@ -4509,7 +4668,7 @@
       const hingesSub = document.getElementById('res-hinges-sub');
       if (hingesSub) hingesSub.textContent = hinges > 0 ? `po ${hingesPerDoor} vnt. durelėms` : 'be durelių';
 
-      const wastePct = parseFloat(project?.boardWastePercent) || 0;
+      const wastePct = getCommonWastePct();
       const infoNote = document.getElementById('calc-info-note');
       if (infoNote) {
         infoNote.textContent = `Preliminarūs kiekiai be atraižų — sąmatoje plokštėms automatiškai pritaikomas ${wastePct} % atraižų koeficientas. Lentynos skaičiuojamos 20 mm seklesnės už korpusą.`;
@@ -5450,7 +5609,9 @@
 
         if (Array.isArray(parsed.projects) || Array.isArray(parsed.catalog)) {
           if (Array.isArray(parsed.catalog)) {
-            catalog = parsed.catalog;
+            // Senesnėje kopijoje naujų kainų dar nėra – papildome
+            const hasPriceList = parsed.catalog.some(c => c && String(c.id).startsWith('eug2612_'));
+            catalog = convertEugenitasToNet(hasPriceList ? parsed.catalog.filter(Boolean) : addPriceListItems(parsed.catalog.filter(Boolean))).items;
           }
           if (Array.isArray(parsed.customCategories)) {
             customCategories = parsed.customCategories;
@@ -6575,11 +6736,11 @@
       return {
         wastePercent: 15,
         includeCutting: true,
-        cuttingRate: 1.90,
+        cuttingRate: 1.57,
         includeEdging: true,
         edgePreset: 'standard',
         edgeMeters: 0,
-        edgeTotalRate: 1.60,
+        edgeTotalRate: 1.32,
         hingesQty: 0,
         hingesRate: 5.50,
         drawersQty: 0,
@@ -8400,6 +8561,7 @@
         project = blank;
       } else if (project.boards.length === 0) {
         project.boardWastePercent = s.wastePercent;
+        delete project.boardWasteOff;
       }
 
       v.groups.forEach((g, idx) => {
@@ -8515,7 +8677,7 @@
       showToast(`„${v.label}“ perkeltas į Sąmatą!`);
       if (targetMode === 'current') {
         const markupTxt = project.pricing.markupMode === 'percent' ? `${project.pricing.markupValue} %` : fmtEur(project.pricing.markupValue);
-        showToast(`Galioja esamos sąmatos nuostatos: atraižos ${project.boardWastePercent} %, antkainis ${markupTxt}.`, 'info');
+        showToast(`Galioja esamos sąmatos nuostatos: atraižos ${getCommonWastePct()} %, antkainis ${markupTxt}.`, 'info');
       }
     }
 
